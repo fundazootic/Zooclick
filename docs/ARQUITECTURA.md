@@ -78,7 +78,7 @@ Elegibles de cada foto: con códigos por familia, todas las familias habilitadas
 
 ## Fotografías
 
-- Procesamiento en el navegador del administrador: validación por *magic bytes*, HEIC→JPEG (`heic2any`, cargado bajo demanda), orientación EXIF aplicada, recodificación en canvas (elimina EXIF/GPS), versiones miniatura (420 px), móvil (1280 px, ≤ 250 KB) y HD (2560 px), sin recorte.
+- Procesamiento en el navegador del administrador: validación por *magic bytes*, HEIC→JPEG (`heic2any`, cargado bajo demanda), orientación EXIF aplicada, recodificación en canvas (elimina EXIF/GPS), versiones miniatura (420 px), móvil (1280 px, ≤ 250 KB) y HD (2560 px), sin recorte. Durante la votación los celulares **no** descargan la foto (se ve en la pantalla gigante); solo el proyector usa la versión HD y el panel la miniatura.
 - Bucket `photos` **privado**: la política `photo_object_viewable(name)` solo permite URL firmadas para la foto actual, la siguiente (precarga durante transición/cuenta regresiva) y las ganadoras ya reveladas. Las demás fotos no son accesibles para el público en ningún momento.
 
 ## Sincronización en el cliente

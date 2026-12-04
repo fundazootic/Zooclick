@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { PartyPopper, Pause, Trophy } from 'lucide-react';
+import { Monitor, PartyPopper, Pause, Trophy } from 'lucide-react';
 import { JungleBackground } from '@/components/brand/JungleBackground';
 import { ZooClickLogo, InstitutionLogo } from '@/components/brand/Logo';
 import { ConnectionBanner, SyncDot } from '@/components/game/ConnectionBanner';
 import { CountdownNumber } from '@/components/game/Overlays';
-import { PhotoFrame } from '@/components/game/PhotoFrame';
 import { RatingButtons } from '@/components/game/RatingButtons';
 import { TimerBar } from '@/components/game/TimerBar';
 import { Spinner } from '@/components/ui/Spinner';
@@ -131,6 +130,17 @@ function ConnectingNotice() {
           </Button>
         </div>
       )}
+    </div>
+  );
+}
+
+/** En lugar de la foto: indica mirar la pantalla gigante y muestra el código de la foto en juego. */
+function LookAtScreen({ code }: { code: string | null }) {
+  return (
+    <div className="card flex flex-col items-center gap-2 p-5 text-center" role="note" aria-label={`Mira la pantalla gigante: ${code ?? ''}`}>
+      <Monitor className="size-12 text-tropical-500" aria-hidden />
+      <p className="font-display text-xl font-bold text-jungle-900">¡Mira la pantalla gigante!</p>
+      {code && <p className="font-display text-4xl font-bold tracking-wider text-jungle-900">{code}</p>}
     </div>
   );
 }
@@ -334,7 +344,9 @@ function VoterStage({ state, token, sync, simOffline, setSimOffline, onInvalidSe
                 </span>
                 <span className="font-display text-sm font-bold opacity-90">{state.photo_public_code}</span>
               </div>
-              <PhotoFrame path={state.photo_mobile_path} alt={`Fotografía ${state.photo_public_code}`} className="aspect-[4/3] w-full" />
+              {/* La foto se ve solo en la pantalla gigante: los celulares no la descargan (con 60 personas,
+                  cada foto eran ~15 MB por la misma conexión a internet del lugar). */}
+              <LookAtScreen code={state.photo_public_code} />
               {state.status === 'VOTING' && <TimerBar remaining={remaining} total={state.settings.vote_seconds} />}
 
               {state.status === 'PAUSED' && <Message emoji="⏸️" icon={<Pause />} title="Concurso en pausa" text="Espera un momento, enseguida continuamos." compact />}
@@ -422,7 +434,6 @@ function AwardsMobile({ state }: { state: PublicState }) {
           .map((a) => (
             <motion.div key={a.place} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="card flex items-center gap-3 p-3 text-left">
               <span className="text-5xl">{medal[a.place]}</span>
-              <PhotoFrame path={a.photo_mobile_path} alt={`Fotografía ganadora ${a.public_code}`} className="size-20 shrink-0 !rounded-2xl !border-4" fit="cover" />
               <div>
                 <p className="font-display text-lg font-bold">{a.place}.º lugar · {a.public_code}</p>
                 {a.name && <p className="font-semibold">{a.name}</p>}

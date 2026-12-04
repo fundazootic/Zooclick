@@ -45,6 +45,7 @@ También puede **duplicar** un evento anterior (copia la configuración, no los 
 
 - Agregue niños uno a uno o **importe un CSV** (separado por `;` o `,`) con las columnas `nombre; codigo; familia; autoriza_nombre`. Descargue la plantilla desde la pestaña.
 - `codigo` es el código interno del niño (p. ej. `P012`); `familia` agrupa a los hermanos en una misma familia votante (**opcional** con el código general: puede dejarse vacía); `autoriza_nombre` (`si`/`no`) indica si el nombre puede mostrarse en la premiación.
+- La fotografía se ve **solo en la pantalla gigante**: el celular muestra «¡Mira la pantalla gigante!», el código de la foto (FOTO-012) y los 5 botones de calificación. Así los celulares no descargan imágenes y no saturan la conexión a internet del lugar.
 - Cada celular vota **una vez por fotografía**. Con códigos por familia, además, una familia **nunca puede calificar las fotos de sus propios niños** (esas rondas se le muestran como “Descansa esta ronda”).
 
 ## 4. Fotografías (pestaña *Fotografías*)

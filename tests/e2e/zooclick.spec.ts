@@ -24,6 +24,10 @@ test.describe('inicio', () => {
 test.describe('votación desde el celular', () => {
   test('con el código general se entra a la sala con un toque', async ({ page }) => {
     const srv = await mockSupabase(page, { access: 'general' });
+    const photoRequests: string[] = [];
+    page.on('request', (r) => {
+      if (r.url().includes('/storage/v1/')) photoRequests.push(r.url());
+    });
     await page.goto('/vote/ABC234');
     await expect(page.getByPlaceholder('ZOO-XXXXXX')).toHaveCount(0);
     await page.getByRole('button', { name: '¡Entrar a la sala!' }).click();
@@ -36,6 +40,9 @@ test.describe('votación desde el celular', () => {
     await expect(group).toBeVisible({ timeout: 15_000 });
     await group.getByRole('radio', { name: /^2 puntos/ }).click();
     await expect.poll(() => srv.votes.at(-1)?.score).toBe(2);
+    // La foto se ve en la pantalla gigante: el celular no descarga imágenes.
+    await expect(page.getByText('¡Mira la pantalla gigante!')).toBeVisible();
+    expect(photoRequests).toEqual([]);
   });
 
   test('si no hay conexión al entrar, ofrece reintentar en lugar de quedarse cargando', async ({ page }) => {

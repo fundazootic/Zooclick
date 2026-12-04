@@ -17,7 +17,7 @@
 | Una foto HEIC no se procesa | Navegador sin soporte o archivo dañado | Use Safari o conviértala a JPG; vuelva a intentar |
 | “Archivo idéntico ya cargado” | Misma imagen (hash SHA-256) | Es la protección contra duplicados |
 | El sonido no se oye en el proyector | El navegador bloquea audio sin interacción | Haga clic en “activar sonido y pantalla completa” |
-| Las fotos no cargan en el celular | URL firmada vencida o red lenta | Se renuevan solas; la versión móvil pesa ≤ 250 KB. Verifique la red |
+| “No veo la foto en el celular” | Es intencional: la foto se ve solo en la pantalla gigante | El celular muestra el código de la foto y los botones; así no se satura la red del lugar |
 | Se perdieron los códigos impresos | Los códigos no se pueden volver a mostrar | Antes del inicio: **Regenerar códigos no usados**. Después: **Transferir** familia por familia |
 
 ## Diagnóstico en la base de datos
