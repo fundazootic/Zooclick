@@ -69,7 +69,9 @@ Para un operador (controla el concurso sin ver nombres ni códigos) use `'operat
    - `VITE_SUPABASE_ANON_KEY`
    - `VITE_PUBLIC_APP_URL` (URL final; se usa en el QR)
    - `NODE_VERSION` = `22`
-4. Despliegue. `public/_redirects` habilita las rutas SPA y `public/_headers` aplica CSP y cabeceras de seguridad. Si usa un dominio propio o Supabase con dominio personalizado, ajuste `img-src` y `connect-src` en `_headers`.
+4. Despliegue. `public/_headers` aplica CSP y cabeceras de seguridad. Las rutas de la SPA (`/admin`, `/vote/…`, `/screen/…`) funcionan sin `_redirects`: Pages sirve `index.html` automáticamente y, si el proyecto se creó como **Worker**, `wrangler.jsonc` define `not_found_handling: "single-page-application"`. No agregue un `_redirects` con `/* /index.html 200`: Workers lo rechaza por bucle infinito.
+
+> **Si Cloudflare creó un Worker en lugar de Pages** (la URL del panel contiene `/workers/services/`): deje el comando de despliegue `npx wrangler deploy` y defina las variables `VITE_*` como **variables de compilación** (*Settings → Build → Variables and secrets*), no como variables de ejecución: Vite las incorpora al compilar. Si usa un dominio propio o Supabase con dominio personalizado, ajuste `img-src` y `connect-src` en `_headers`.
 
 Alternativa por CLI:
 

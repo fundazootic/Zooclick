@@ -1,0 +1,11 @@
+{
+  // Despliegue en Cloudflare Workers (recursos estáticos). Cloudflare Pages ignora este archivo.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zooclick",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist",
+    // Rutas de la SPA (/admin, /vote/…, /screen/…) sirven index.html.
+    "not_found_handling": "single-page-application"
+  }
+}
