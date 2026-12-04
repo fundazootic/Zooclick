@@ -48,16 +48,32 @@ export function JoinForm({
   const [error, setError] = useState<string | null>(notice ?? null);
   const [busy, setBusy] = useState(false);
 
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
     let alive = true;
+    setLoadFailed(false);
     voterApi
       .joinOptions(eventCode)
       .then((o) => alive && setOptions(o))
-      .catch(() => alive && setOptions(null)); // servidor sin la migración 0007: comportamiento anterior
+      .catch((err: unknown) => {
+        if (!alive) return;
+        // Sin red o sin respuesta: ofrecer reintentar (no cambiar al formulario de códigos por error).
+        if (toAppError(err).code === 'NETWORK') setLoadFailed(true);
+        else setOptions(null); // servidor sin la migración de ingreso general: comportamiento anterior
+      });
     return () => {
       alive = false;
     };
-  }, [eventCode]);
+  }, [eventCode, attempt]);
+
+  // Reintento automático mientras la pantalla muestra el error de conexión.
+  useEffect(() => {
+    if (!loadFailed) return;
+    const id = window.setTimeout(() => setAttempt((a) => a + 1), 5_000);
+    return () => window.clearTimeout(id);
+  }, [loadFailed]);
 
   const finish = (res: ActivationResult | { ok: false; error: string }) => {
     if (!res.ok) {
@@ -108,7 +124,15 @@ export function JoinForm({
       <InstitutionLogo className="h-16" />
       <ZooClickLogo size="md" slogan />
 
-      {options === undefined ? (
+      {options === undefined && loadFailed ? (
+        <div className="card w-full space-y-4 p-6 text-center" role="alert">
+          <p className="text-lg font-bold text-jungle-900">No pudimos conectar con la sala.</p>
+          <p className="text-sm text-jungle-800/80">Revisa tu conexión a internet o al Wi-Fi del evento. Lo intentamos de nuevo en unos segundos.</p>
+          <Button type="button" size="lg" className="w-full" onClick={() => setAttempt((a) => a + 1)}>
+            Reintentar
+          </Button>
+        </div>
+      ) : options === undefined ? (
         <Spinner label="Preparando la sala…" />
       ) : openJoin ? (
         <motion.form

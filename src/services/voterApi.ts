@@ -76,10 +76,14 @@ export const voterApi = {
     callRpc<ActivationResult | Fail>('join_demo_guest', { p_event_code: eventCode, p_device_label: deviceLabel.slice(0, 120) }),
   state: (token: string) => callRpc<VoterState | Fail>('get_voter_state', { p_token: token }),
   vote: (token: string, roundId: string, score: number, idempotencyKey: string) =>
-    callRpc<VoteResult | Fail>('cast_vote', {
-      p_token: token,
-      p_round_id: roundId,
-      p_score: score,
-      p_idempotency_key: idempotencyKey,
-    }),
+    callRpc<VoteResult | Fail>(
+      'cast_vote',
+      {
+        p_token: token,
+        p_round_id: roundId,
+        p_score: score,
+        p_idempotency_key: idempotencyKey,
+      },
+      6_000, // el voto se reintenta con la misma clave: mejor fallar pronto que esperar toda la ronda
+    ),
 };

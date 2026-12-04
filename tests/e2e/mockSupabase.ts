@@ -12,6 +12,8 @@ export interface MockServer {
   access: 'demo' | 'general' | 'family_codes';
   askName: boolean;
   joinedName: string | null;
+  /** Simula una red caída: las RPC listadas fallan como "Failed to fetch". */
+  failRpcs: string[];
 }
 
 const ONE_PX_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
@@ -25,6 +27,7 @@ export async function mockSupabase(page: Page, initial: Partial<MockServer> = {}
     access: 'demo',
     askName: false,
     joinedName: null,
+    failRpcs: [],
     ...initial,
   };
   let version = 1;
@@ -147,6 +150,7 @@ export async function mockSupabase(page: Page, initial: Partial<MockServer> = {}
           event_code: 'ABC234',
         });
       case 'get_join_options':
+        if (srv.failRpcs.includes('get_join_options')) return route.abort('failed');
         if (args.p_event_code !== 'ABC234') return json(route, null);
         return json(route, {
           event_code: 'ABC234',

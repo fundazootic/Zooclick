@@ -20,14 +20,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let mounted = true;
+    let seq = 0;
     const load = async (s: Session | null) => {
+      const mine = ++seq;
+      const r = s ? await adminApi.myRole().catch(() => null) : null;
+      if (!mounted || mine !== seq) return;
       setSession(s);
-      setRole(s ? await adminApi.myRole().catch(() => null) : null);
-      if (mounted) setLoading(false);
+      setRole(r);
+      setLoading(false);
     };
     void supabase.auth.getSession().then(({ data }) => load(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
-      void load(s);
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'INITIAL_SESSION') return; // ya lo carga getSession()
+      // Nunca llamar a Supabase dentro de este callback: supabase-js mantiene tomado
+      // el candado de autenticación y cualquier petición queda bloqueada para siempre.
+      setTimeout(() => void load(s), 0);
     });
     return () => {
       mounted = false;

@@ -10,6 +10,7 @@ import { PhotoFrame } from '@/components/game/PhotoFrame';
 import { RatingButtons } from '@/components/game/RatingButtons';
 import { TimerBar } from '@/components/game/TimerBar';
 import { Spinner } from '@/components/ui/Spinner';
+import { Button } from '@/components/ui/Button';
 import { UpdateBanner } from '@/components/ui/UpdateBanner';
 import { useToast } from '@/components/ui/Toast';
 import { useCountdown } from '@/hooks/useCountdown';
@@ -94,7 +95,7 @@ export default function VotePage() {
       <UpdateBanner compact />
       {!state ? (
         <div className="flex min-h-dvh items-center justify-center">
-          <Spinner label="Conectando con el concurso…" />
+          <ConnectingNotice />
         </div>
       ) : (
         <VoterStage
@@ -107,6 +108,29 @@ export default function VotePage() {
         />
       )}
     </JungleBackground>
+  );
+}
+
+/** Si la conexión tarda, explica qué hacer en lugar de dejar el indicador girando sin fin. */
+function ConnectingNotice() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setSlow(true), 10_000);
+    return () => window.clearTimeout(id);
+  }, []);
+  return (
+    <div className="flex flex-col items-center gap-4 p-6 text-center">
+      <Spinner label="Conectando con el concurso…" />
+      {slow && (
+        <div className="card max-w-sm space-y-3 p-5" role="status">
+          <p className="font-bold text-jungle-900">La conexión está tardando más de lo normal.</p>
+          <p className="text-sm text-jungle-800/80">Seguimos intentando. Si no avanza, revisa tu internet o recarga la página: tu ingreso se conserva.</p>
+          <Button type="button" className="w-full" onClick={() => window.location.reload()}>
+            Recargar
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }
 

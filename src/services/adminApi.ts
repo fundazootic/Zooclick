@@ -2,7 +2,10 @@ import { supabase } from '@/lib/supabase';
 import { toAppError } from '@/lib/errors';
 import type { Dashboard, EventRow, EventSettingsRow, FamilyRow, FamilyStatus, ParticipantRowDb, PhotoRow, RoundOverview } from '@/types/domain';
 import type { ParticipantRow } from '@/lib/csv';
-import { callRpc } from './rpc';
+import { callRpc as baseRpc } from './rpc';
+
+/** Las operaciones del panel (calcular resultados, importar, sembrar demo) pueden tardar más que las del público. */
+const callRpc = <T>(fn: string, args: Record<string, unknown> = {}) => baseRpc<T>(fn, args, 60_000);
 
 async function must<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Promise<T> {
   const { data, error } = await p;

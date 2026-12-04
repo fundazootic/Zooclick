@@ -38,6 +38,18 @@ test.describe('votación desde el celular', () => {
     await expect.poll(() => srv.votes.at(-1)?.score).toBe(2);
   });
 
+  test('si no hay conexión al entrar, ofrece reintentar en lugar de quedarse cargando', async ({ page }) => {
+    const srv = await mockSupabase(page, { access: 'general', failRpcs: ['get_join_options'] });
+    await page.goto('/vote/ABC234');
+    await expect(page.getByText('No pudimos conectar con la sala.')).toBeVisible();
+    await expect(page.getByPlaceholder('ZOO-XXXXXX')).toHaveCount(0);
+    srv.failRpcs = [];
+    await page.getByRole('button', { name: 'Reintentar' }).click();
+    await page.getByRole('button', { name: '¡Entrar a la sala!' }).click();
+    await expect(page.getByText('¿Cómo se juega?')).toBeVisible();
+    expect(srv.activated).toBe(true);
+  });
+
   test('si el evento lo pide, escribe su nombre antes de entrar', async ({ page }) => {
     const srv = await mockSupabase(page, { access: 'general', askName: true });
     await page.goto('/vote/ABC234');
