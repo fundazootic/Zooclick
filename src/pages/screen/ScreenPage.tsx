@@ -10,6 +10,7 @@ import { PhotoFrame } from '@/components/game/PhotoFrame';
 import { QrCode } from '@/components/game/QrCode';
 import { TimerBar } from '@/components/game/TimerBar';
 import { Spinner } from '@/components/ui/Spinner';
+import { UpdateBanner } from '@/components/ui/UpdateBanner';
 import { useCountdown } from '@/hooks/useCountdown';
 import { usePublicState } from '@/hooks/usePublicState';
 import { useRoundProgress } from '@/hooks/useRoundProgress';
@@ -82,6 +83,8 @@ export default function ScreenPage() {
           ) : (
             <Scene state={state} progress={progress} sound={soundOK} />
           )}
+
+          <UpdateBanner compact />
 
           {/* Controles discretos (no administrativos) */}
           <div

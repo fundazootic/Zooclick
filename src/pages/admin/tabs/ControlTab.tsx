@@ -31,6 +31,7 @@ import { toAppError } from '@/lib/errors';
 import { adminApi } from '@/services/adminApi';
 import { seedDemoEvent } from '@/services/demoService';
 import { STATUS_LABELS, type FamilyStatus, type RoundOverview } from '@/types/domain';
+import { nextAwardLabel } from '@/lib/awards';
 import { useEventCtx } from '../EventContext';
 
 interface PendingConfirm {
@@ -54,12 +55,28 @@ function Thumb({ path, label }: { path: string | null | undefined; label: string
 }
 
 export default function ControlTab() {
-  const { event, settings, reload } = useEventCtx();
+  const { event, settings, reload, isAdmin } = useEventCtx();
   const general = settings.access_mode === 'general';
   const who = general ? 'participantes' : 'familias';
   const toast = useToast();
   useServerClock();
   const { state, sync } = usePublicState(event.code, { driveTicks: true });
+
+  // Puestos premiados realmente guardados (un resultado calculado antes del TOP 4 tiene solo 3):
+  // así el botón nombra el lugar que se revelará de verdad.
+  const [prized, setPrized] = useState<number[] | null>(null);
+  const resultsFinal = state?.status === 'RESULTS_READY' || state?.status === 'AWARDS';
+  useEffect(() => {
+    if (!resultsFinal || !isAdmin) return;
+    let alive = true;
+    adminApi
+      .exportResults(event.id)
+      .then((r) => alive && setPrized([...new Set(r.rows.filter((x) => x.position <= 4 && x.valid_votes > 0).map((x) => x.position))]))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [resultsFinal, isAdmin, event.id]);
   const [ov, setOv] = useState<RoundOverview | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<PendingConfirm | null>(null);
@@ -400,8 +417,7 @@ export default function ControlTab() {
                 loading={busy === 'reveal'}
                 onClick={() => void run('reveal', () => adminApi.awardsNext(event.id))}
               >
-                {['Revelar cuarto lugar', 'Revelar tercer lugar', 'Revelar segundo lugar', 'Revelar primer lugar'][state.awards_step] ??
-                  'Mostrar podio final'}
+                {nextAwardLabel(state.awards_step, prized)}
               </Button>
             )}
             {(status === 'AWARDS' || status === 'FINISHED') && state.awards_step >= 5 && (

@@ -102,6 +102,21 @@ test.describe('votación desde el celular', () => {
 });
 
 test.describe('pantalla gigante', () => {
+  test('avisa cuando se publicó una versión nueva de la app', async ({ page }) => {
+    await mockSupabase(page);
+    await page.route('**/version.json*', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"build":"otra-version"}' }));
+    await page.goto('/screen/ABC234');
+    await expect(page.getByRole('button', { name: 'Versión nueva: actualizar' })).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('sin versión nueva no muestra el aviso', async ({ page }) => {
+    await mockSupabase(page);
+    await page.goto('/screen/ABC234');
+    await expect(page.getByTestId('event-code')).toHaveText('ABC234');
+    await page.waitForTimeout(1500);
+    await expect(page.getByRole('button', { name: 'Versión nueva: actualizar' })).toHaveCount(0);
+  });
+
   test('con el código general indica entrar con un toque', async ({ page }) => {
     await mockSupabase(page, { access: 'general' });
     await page.goto('/screen/ABC234');

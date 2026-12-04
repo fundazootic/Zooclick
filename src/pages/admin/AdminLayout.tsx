@@ -2,6 +2,7 @@ import { Link, Navigate, Outlet, useLocation } from 'react-router';
 import { LogOut, ShieldCheck } from 'lucide-react';
 import { InstitutionLogo, ZooClickMark } from '@/components/brand/Logo';
 import { Spinner } from '@/components/ui/Spinner';
+import { UpdateBanner } from '@/components/ui/UpdateBanner';
 import { useAuth } from '@/hooks/useAuth';
 
 /** Protege todas las rutas /admin: requiere sesión y rol administrativo (verificado también en el servidor). */
@@ -18,6 +19,7 @@ export default function AdminLayout() {
   if (!session || !role) return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
   return (
     <div className="min-h-dvh bg-cream-100 text-jungle-950">
+      <UpdateBanner />
       <header className="no-print sticky top-0 z-20 border-b border-jungle-900/10 bg-jungle-900 text-cream-50">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
           <Link to="/admin" className="flex items-center gap-2 font-display text-xl font-bold">

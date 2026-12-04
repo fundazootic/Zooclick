@@ -10,6 +10,7 @@ import { PhotoFrame } from '@/components/game/PhotoFrame';
 import { RatingButtons } from '@/components/game/RatingButtons';
 import { TimerBar } from '@/components/game/TimerBar';
 import { Spinner } from '@/components/ui/Spinner';
+import { UpdateBanner } from '@/components/ui/UpdateBanner';
 import { useToast } from '@/components/ui/Toast';
 import { useCountdown } from '@/hooks/useCountdown';
 import { useOnline } from '@/hooks/useOnline';
@@ -90,6 +91,7 @@ export default function VotePage() {
   return (
     <JungleBackground animals={false}>
       <ConnectionBanner sync={sync} online={online && !simOffline} />
+      <UpdateBanner compact />
       {!state ? (
         <div className="flex min-h-dvh items-center justify-center">
           <Spinner label="Conectando con el concurso…" />
