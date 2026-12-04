@@ -19,4 +19,9 @@ export default tseslint.config(
       'no-console': ['warn', { allow: ['warn', 'error', 'info'] }],
     },
   },
+  {
+    // Las pruebas de base de datos leen filas SQL sin tipar.
+    files: ['supabase/tests/**/*.ts'],
+    rules: { '@typescript-eslint/no-explicit-any': 'off', 'no-console': 'off' },
+  },
 );

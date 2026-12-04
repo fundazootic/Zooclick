@@ -1,0 +1,84 @@
+# Manual del administrador – ZooClick
+
+## Roles
+
+| Rol | Puede |
+|---|---|
+| **Administrador** (`admin`) | Todo: crear/duplicar/archivar/eliminar eventos, participantes con nombres, fotos, códigos de acceso, configuración, resultados y reportes |
+| **Operador** (`operator`) | Ver el resumen, controlar el concurso (centro de control), ver fotos y ajustes no sensibles. No ve nombres de niños, códigos ni reportes |
+
+Ingrese en `/admin` con el correo y contraseña creados según [DESPLIEGUE.md](DESPLIEGUE.md#3-autenticación-y-primer-administrador).
+
+## 1. Crear el evento
+
+En **Eventos → Nuevo evento** escriba el nombre, la fecha y la descripción. El sistema asigna un **código de evento** de 6 caracteres (por ejemplo `K7M2QX`), que forma las URL:
+
+- Celulares: `https://SU-DOMINIO/vote/K7M2QX`
+- Proyector: `https://SU-DOMINIO/screen/K7M2QX`
+
+También puede **duplicar** un evento anterior (copia la configuración, no los datos) o crear un **evento de demostración**.
+
+## 2. Configuración (pestaña *Configuración*)
+
+- Tiempo de votación (predeterminado 15 s), transición (3 s) y cuenta regresiva inicial (5 s).
+- Participación mínima por fotografía (90 %), extensiones permitidas por ronda y su duración.
+- Cierre anticipado cuando todos votaron, repetición de rondas pendientes al final, sorteo público si persiste el empate.
+- Avance automático, sonidos, música de sala de espera y nivel de animaciones.
+- Logotipo institucional (PNG/JPG/WEBP, máx. 2 MB).
+- Días de conservación de los datos tras el evento.
+
+> Al iniciar el concurso, las reglas marcadas con candado quedan **bloqueadas** para garantizar la equidad. El avance automático, los sonidos y la música pueden cambiarse en cualquier momento.
+
+## 3. Participantes (pestaña *Participantes*, solo admin)
+
+- Agregue niños uno a uno o **importe un CSV** (separado por `;` o `,`) con las columnas `nombre; codigo; familia; autoriza_nombre`. Descargue la plantilla desde la pestaña.
+- `codigo` es el código interno del niño (p. ej. `P012`); `familia` agrupa a los hermanos en una misma familia votante; `autoriza_nombre` (`si`/`no`) indica si el nombre puede mostrarse en la premiación.
+- Cada familia vota **una vez por fotografía** y **nunca puede calificar las fotos de sus propios niños** (esas rondas se le muestran como “Descansa esta ronda”).
+
+## 4. Fotografías (pestaña *Fotografías*)
+
+- Arrastre las imágenes o selecciónelas (JPG, PNG, WEBP, HEIC; hasta 30 MB). Se procesan en su navegador: se corrige la orientación, se eliminan metadatos y ubicación GPS y se generan tres tamaños.
+- Si el nombre del archivo contiene el código interno (`P012.jpg`, `foto-P012.heic`), se asocia automáticamente; si no, asígnelo con el selector.
+- Los archivos idénticos se detectan por huella SHA-256 y no se duplican.
+- Cada niño tiene **una sola foto**. Las fotos sin asociar quedan resaltadas y deben resolverse antes de iniciar.
+- Al iniciar, las fotos se congelan y reciben un código público anónimo `FOTO-001…` en el orden aleatorio de presentación.
+
+## 5. Códigos de acceso (pestaña *Códigos de acceso*, solo admin)
+
+1. Pulse **Generar códigos faltantes**. Cada familia recibe un código `ZOO-XXXXXX` aleatorio, de un solo uso.
+2. **Los códigos se muestran una única vez** (el sistema solo guarda su huella). Imprima las tarjetas (incluyen QR del evento, código e instrucciones) o descargue el CSV **inmediatamente**.
+3. Si una tarjeta se pierde antes del inicio, use **Regenerar códigos no usados**.
+4. Si una familia cambia de celular, use **Transferir**: se cierra la sesión anterior y se emite un nuevo código; sus votos se conservan. Verifique la identidad de la familia antes.
+
+## 6. Día del evento: centro de control
+
+1. **Abrir sala de espera**: el proyector muestra el QR y el contador de familias conectadas; las familias activan sus códigos.
+2. Revise la lista de familias votantes (puede excluir las que no asistieron) y pulse **Iniciar concurso (N familias)**. Se congela la lista de votantes, se bloquean las fotos y reglas y se mezcla el orden.
+3. Durante cada fotografía verá en vivo: tiempo restante, votos recibidos frente al mínimo requerido y familias conectadas.
+   - **Pausar / Reanudar**: el tiempo restante se conserva (al reanudar hay al menos 3 s).
+   - **Extender**: disponible solo si la participación está bajo el mínimo y quedan extensiones.
+   - **Cerrar votación**: cierre anticipado, solo si todas las familias habilitadas ya votaron.
+   - **Avanzar ahora / Marcar pendiente y avanzar**: cuando una ronda no alcanzó el mínimo.
+   - **Repetir ronda**: para rondas pendientes, según la regla configurada.
+4. Al terminar, pulse **Calcular resultados**. Si hay empate que afecta el TOP 3, pulse **Iniciar ronda de desempate**; si persiste, el sistema realiza el **sorteo auditable** y el proyector muestra la ruleta.
+5. **Iniciar ceremonia de premiación** y revele manualmente: **tercer lugar → segundo lugar → primer lugar** (con cuenta regresiva dramática de 5 s) → **podio final**. Puede **volver a presentar el podio**. Los nombres solo aparecen si hay autorización.
+6. **Finalizar concurso**.
+
+## 7. Resultados y reportes (solo admin)
+
+En **Resultados y reportes**: ranking completo con criterio de desempate aplicado y descargas CSV:
+
+- Resultados completos.
+- Auditoría de votos (seudónimos, sin nombres) y de acciones administrativas.
+- Resumen público del TOP 3 (solo nombres autorizados).
+
+## 8. Modo demostración
+
+En un evento de demostración, el centro de control permite cargar 12 participantes ficticios con ilustraciones sintéticas, conectar familias simuladas, simular votos (aleatorios, empate o baja participación), simular pérdida de conexión en el celular y **reiniciar la demostración**. Úselo para ensayos y capacitación; nunca use fotos reales en demostraciones.
+
+## 9. Después del evento
+
+1. Descargue los reportes que deban conservarse.
+2. Cumplido el plazo de conservación configurado, elimine el evento desde **Configuración → Eliminar evento y datos** (debe escribir el código del evento). Se borran participantes, familias, votos, auditoría y todas las fotos del almacenamiento.
+
+Ver también [SEGURIDAD_Y_DATOS.md](SEGURIDAD_Y_DATOS.md).

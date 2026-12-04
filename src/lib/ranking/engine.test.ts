@@ -42,6 +42,14 @@ describe('aritmética exacta', () => {
 });
 
 describe('clasificación', () => {
+  it('construye conteos desde puntuaciones individuales', () => {
+    const r = rankPhotos([p('FOTO-001', fromScores([3, 4, 5])), p('FOTO-002', fromScores([5, 5, 4]))]);
+    expect(r.status).toBe('ok');
+    if (r.status !== 'ok') return;
+    expect(r.rows.map((x) => x.publicCode)).toEqual(['FOTO-002', 'FOTO-001']);
+    expect(r.rows[0]!.averageDisplay).toBe('4.67');
+  });
+
   it('ordena por promedio exacto (ejemplo del enunciado)', () => {
     // FOTO-001: 59 votos, 280 puntos. FOTO-002: 58 votos, 270 puntos.
     const A: ScoreCounts = [0, 0, 3, 9, 47];

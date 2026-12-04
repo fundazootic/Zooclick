@@ -9,9 +9,10 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   build: {
+    // heic2any (~1,3 MB) solo se descarga bajo demanda en el panel admin al cargar fotos HEIC.
+    chunkSizeWarningLimit: 1500,
     target: 'es2022',
     sourcemap: false,
-    chunkSizeWarningLimit: 700,
     rollupOptions: {
       output: {
         manualChunks(id: string) {

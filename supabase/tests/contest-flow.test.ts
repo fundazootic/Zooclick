@@ -298,10 +298,8 @@ describe('clasificación en el servidor', () => {
   it('las fotografías sin votos no reciben puntuación ni entran al podio', async () => {
     const f = await createFixture({ participants: 4, activate: 'all', settings: { min_participation_pct: 0 } });
     await startContest(f);
-    let n = 0;
     const end = await runAllRounds(f, () => null);
     expect(end.status).toBe('CALCULATING');
-    void n;
     const res = await rpc<any>(f.admin, 'admin_calculate_results', { p_event: f.eventId });
     expect(res.status).toBe('ok');
     const [fr] = await q<{ top3: any[]; rankings: any[] }>(SUPER, 'select top3, rankings from public.final_results where event_id = $1', [
@@ -309,7 +307,6 @@ describe('clasificación en el servidor', () => {
     ]);
     expect(fr!.top3).toEqual([]);
     expect(fr!.rankings.every((r) => r.average_display === null && r.criterion === 'sin_votos')).toBe(true);
-    n++;
   });
 });
 
