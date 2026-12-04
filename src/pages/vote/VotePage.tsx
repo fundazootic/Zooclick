@@ -404,9 +404,12 @@ function AwardsMobile({ state }: { state: PublicState }) {
           ))}
       </div>
       {state.status === 'FINISHED' && (
-        <p className="flex items-center gap-2 font-semibold">
-          <PartyPopper className="size-5" /> Gracias por capturar la diversión y la magia de la naturaleza.
-        </p>
+        <div className="space-y-1">
+          <p className="flex items-center justify-center gap-2 font-semibold">
+            <PartyPopper className="size-5" /> Gracias por capturar la diversión.
+          </p>
+          <p className="font-display text-xl font-bold text-tropical-300">¡Nuestro Trabajo es Pasión por la Vida!</p>
+        </div>
       )}
     </div>
   );
