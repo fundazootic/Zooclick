@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Levanta un PostgreSQL efímero, aplica el shim de Supabase + migraciones y ejecuta las pruebas de BD.
-# Uso: bash scripts/test-db.sh [load]
+# Uso: bash scripts/test-db.sh [load|sim|migrate-only]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -34,6 +34,8 @@ done
 
 if [ "${1:-}" = "load" ]; then
   npx tsx supabase/tests/load/load-test.ts
+elif [ "${1:-}" = "sim" ]; then
+  npx tsx supabase/tests/load/event-sim.ts
 elif [ "${1:-}" = "migrate-only" ]; then
   echo "Migraciones aplicadas correctamente."
 else

@@ -60,6 +60,7 @@ Sin variables configuradas la app muestra una pantalla de “Configuración pend
 | `npm test` | Pruebas unitarias (Vitest) |
 | `npm run test:db` | Levanta un PostgreSQL efímero, aplica migraciones y ejecuta pruebas de seguridad y del flujo completo del concurso |
 | `npm run test:load` | Prueba de carga: 100 familias × 12 rondas votando simultáneamente |
+| `npm run test:sim` | Simulacro del día del evento en tiempo real: 60 personas entran con el código general, votan, se desconectan o llegan tarde; operador, cálculo y premiación |
 | `npm run test:e2e` | Pruebas E2E de interfaz con Playwright (Supabase simulado en el navegador) |
 | `npm run check` | typecheck + lint + unitarias + build |
 

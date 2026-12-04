@@ -17,6 +17,7 @@
     "test:watch": "vitest",
     "test:db": "bash scripts/test-db.sh",
     "test:load": "bash scripts/test-db.sh load",
+    "test:sim": "bash scripts/test-db.sh sim",
     "test:e2e": "playwright test --trace off",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },

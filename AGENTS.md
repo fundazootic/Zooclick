@@ -50,10 +50,14 @@ npm run test:load
 ```
 
 ```bash
+npm run test:sim
+```
+
+```bash
 npm run test:e2e
 ```
 
-`test:db` y `test:load` necesitan PostgreSQL 16 local (`PG_BIN` si no está en `/usr/lib/postgresql/16/bin`). Si cambias la lógica de clasificación, actualiza **a la vez** `private.compute_ranking` (SQL) y `src/lib/ranking/engine.ts`; la prueba de paridad debe pasar.
+`test:db`, `test:load` y `test:sim` necesitan PostgreSQL 16 local (`PG_BIN` si no está en `/usr/lib/postgresql/16/bin`). Si cambias la lógica de clasificación, actualiza **a la vez** `private.compute_ranking` (SQL) y `src/lib/ranking/engine.ts`; la prueba de paridad debe pasar.
 
 ## Estilo
 

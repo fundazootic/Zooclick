@@ -67,7 +67,7 @@ DRAFT → LOBBY → COUNTDOWN → VOTING ⇄ PAUSED
 
 `min_required = ceil(elegibles × pct / 100)` con aritmética entera. Si una ronda vence sin alcanzarlo: se ofrece la extensión (hasta el máximo configurado), luego el operador puede marcarla pendiente y repetirla al final (una sola vez) según la regla configurada.
 
-Elegibles de cada foto: con códigos por familia, todas las familias habilitadas (excepto la del niño de la foto). Con el **código general** en un evento real, solo las personas habilitadas que siguen conectadas al abrir la foto (latido del celular en los últimos 45 s): un celular bloqueado o una entrada duplicada no frena el concurso. Los votos de quien se reconecta durante la ronda cuentan igual.
+Elegibles de cada foto: con códigos por familia, todas las familias habilitadas (excepto la del niño de la foto). Con el **código general** en un evento real, solo las personas habilitadas que siguen conectadas al abrir la foto (latido del celular, cada 10 s, en los últimos 25 s): un celular bloqueado o una entrada duplicada no frena el concurso. Los votos de quien se reconecta durante la ronda cuentan igual.
 
 ## Cálculo de resultados
 
