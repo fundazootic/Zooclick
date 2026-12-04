@@ -21,7 +21,7 @@ También puede **duplicar** un evento anterior (copia la configuración, no los 
 ## 2. Configuración (pestaña *Configuración*)
 
 - Tiempo de votación (predeterminado 15 s), transición (3 s) y cuenta regresiva inicial (5 s).
-- Participación mínima por fotografía (90 %), extensiones permitidas por ronda y su duración.
+- Participación mínima por fotografía (90 %), extensiones permitidas por ronda y su duración. Con el código general, el porcentaje se calcula sobre las personas **conectadas** al abrir cada foto (quien bloqueó el celular o cerró la página no cuenta).
 - Cierre anticipado cuando todos votaron, repetición de rondas pendientes al final, sorteo público si persiste el empate.
 - Avance automático, sonidos, música de sala de espera y nivel de animaciones.
 - Logotipo institucional: por defecto se muestra el de la Fundación Zoológica de Cali (incluido en `public/brand/`); puede reemplazarse por evento (PNG/JPG/WEBP, máx. 2 MB).

@@ -127,6 +127,10 @@ export default function ControlTab() {
   const lowParticipation = cur ? cur.votes < cur.min_required : false;
   const extensionsLeft = cur ? cur.max_extensions - cur.extensions_used : 0;
   const chosen = families?.filter((f) => selected.has(f.family_id)) ?? [];
+  // Con el código general, si el operador no desmarcó a nadie, el servidor toma a TODOS los
+  // conectados en el instante de iniciar (incluye a quien entró en los últimos segundos).
+  const uncheckedSomeone = families?.some((f) => f.activated && !selected.has(f.family_id)) ?? false;
+  const startIds = () => (general && !uncheckedSomeone ? null : chosen.map((f) => f.family_id));
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
@@ -242,16 +246,7 @@ export default function ControlTab() {
                         </>
                       ),
                       label: 'Iniciar concurso',
-                      action: () =>
-                        run(
-                          'start',
-                          () =>
-                            adminApi.startContest(
-                              event.id,
-                              chosen.map((f) => f.family_id),
-                            ),
-                          '¡Concurso iniciado!',
-                        ),
+                      action: () => run('start', () => adminApi.startContest(event.id, startIds()), '¡Concurso iniciado!'),
                     })
                   }
                 >

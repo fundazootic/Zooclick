@@ -89,4 +89,40 @@ describe('ingreso con código general del evento', () => {
     expect(late.ok).toBe(true);
     expect((await rpc<any>(ANON, 'get_voter_state', { p_token: late.session_token })).eligible).toBe(true);
   });
+
+  it('60 personas entran al mismo tiempo desde la misma red Wi-Fi', async () => {
+    const f = await generalEvent(2);
+    await rpc(f.admin, 'admin_open_lobby', { p_event: f.eventId });
+    const t0 = Date.now();
+    const res = await Promise.all(Array.from({ length: 60 }, () => join(f.code)));
+    const ms = Date.now() - t0;
+    expect(res.filter((r) => !r.ok)).toEqual([]);
+    const labels = new Set(res.map((r) => r.family_label));
+    expect(labels.size).toBe(60);
+    expect(ms).toBeLessThan(5000);
+  });
+
+  it('la participación mínima se mide sobre quienes siguen conectados', async () => {
+    const f = await generalEvent(2);
+    await rpc(f.admin, 'admin_open_lobby', { p_event: f.eventId });
+    const people = await Promise.all(Array.from({ length: 10 }, () => join(f.code)));
+    await rpc(f.admin, 'admin_start_contest', { p_event: f.eventId, p_family_ids: null });
+    // 3 personas cerraron el celular hace más de un minuto.
+    for (const p of people.slice(0, 3)) {
+      await q(
+        SUPER,
+        `update public.voter_sessions set last_seen_at = clock_timestamp() - interval '2 minutes'
+         where token_hash = private.sha256_hex($1)`,
+        [p.session_token],
+      );
+    }
+    await expirePhase(f);
+    const st = await publicState(f.code);
+    expect(st.status).toBe('VOTING');
+    const [round] = await q<{ eligible_count: number }>(SUPER, 'select eligible_count from public.rounds where id = $1', [st.round_id]);
+    expect(round!.eligible_count).toBe(7);
+    // Si alguien desconectado vuelve y vota, su voto cuenta igual.
+    const v = await rpc<any>(ANON, 'cast_vote', { p_token: people[0]!.session_token, p_round_id: st.round_id, p_score: 5, p_idempotency_key: randomUUID() });
+    expect(v.ok).toBe(true);
+  });
 });
