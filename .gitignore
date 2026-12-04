@@ -1,0 +1,19 @@
+node_modules
+dist
+.tmp
+*.local
+.env
+.env.*
+!.env.example
+coverage
+playwright-report
+test-results
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+supabase/.temp
+supabase/.branches
+# Nunca subir fotografías reales
+uploads/
+fotos/
+*.heic
