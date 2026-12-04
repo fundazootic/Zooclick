@@ -112,6 +112,9 @@ export async function mockSupabase(page: Page, initial: Partial<MockServer> = {}
         if (args.p_access_code !== 'ZOO-ABC234') return json(route, { ok: false, error: 'INVALID_CODE' });
         srv.activated = true;
         return json(route, { ok: true, session_token: 'tok-e2e', family_label: 'Familia de prueba', event_code: 'ABC234' });
+      case 'join_demo_guest':
+        srv.activated = true;
+        return json(route, { ok: true, session_token: 'tok-guest', family_label: 'Invitado 1', event_code: 'ABC234' });
       case 'get_voter_state': {
         const mine = srv.votes.filter((v) => v.round_id === 'r1').at(-1);
         return json(route, {

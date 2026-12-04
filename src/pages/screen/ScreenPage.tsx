@@ -255,11 +255,13 @@ function Lobby({ state, progress, url }: { state: PublicState; progress: RoundPr
             ¡Bienvenidos a ZooClick!
           </motion.h1>
           <p className="mt-8 text-4xl leading-snug">
-            Escanea el código QR, ingresa tu código de acceso y prepárate para elegir las fotografías más divertidas del zoológico.
+            {state.is_demo
+              ? '¡Esto es una demostración! Escanea el código QR con tu celular, entra con un toque y vota como lo harán las familias.'
+              : 'Escanea el código QR, ingresa tu código de acceso y prepárate para elegir las fotografías más divertidas del zoológico.'}
           </p>
           <ol className="mt-10 space-y-4 text-3xl font-semibold">
             <li>📱 1. Escanea el código QR con la cámara del celular.</li>
-            <li>🔑 2. Escribe el código de tu familia (ZOO-XXXXXX).</li>
+            <li>{state.is_demo ? '🎉 2. Pulsa «Participar en la demostración».' : '🔑 2. Escribe el código de tu familia (ZOO-XXXXXX).'}</li>
             <li>😂 3. ¡Califica cada foto del 1 al 5!</li>
           </ol>
           <div className="mt-12 inline-flex items-center gap-6 rounded-3xl bg-cream-50/10 px-8 py-5">

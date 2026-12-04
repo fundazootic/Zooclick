@@ -46,7 +46,7 @@ export const adminApi = {
     must<EventRow>(
       supabase
         .from('events')
-        .select('id, code, name, description, event_date, logo_path, is_demo, archived_at, status, photos_locked_at, created_at')
+        .select('*')
         .eq('id', id)
         .single(),
     ),
@@ -153,6 +153,8 @@ export const adminApi = {
 
   // ---------------- Demostración ----------------
   seedDemo: (id: string, n: number) => callRpc<{ participants: number; families: number }>('admin_seed_demo', { p_event: id, p_participants: n }),
+  demoSetAutopilot: (id: string, on: boolean) =>
+    callRpc<{ autopilot: boolean; connected: number }>('admin_demo_set_autopilot', { p_event: id, p_on: on }),
   demoActivateAll: (id: string) => callRpc<number>('admin_demo_activate_all', { p_event: id }),
   demoSimulateVotes: (id: string, scenario: 'random' | 'tie' | 'low') =>
     callRpc<number>('admin_demo_simulate_votes', { p_event: id, p_scenario: scenario }),

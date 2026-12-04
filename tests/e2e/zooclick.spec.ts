@@ -50,6 +50,19 @@ test.describe('votación desde el celular', () => {
     await expect.poll(() => srv.votes.at(-1)?.score).toBe(3);
   });
 
+  test('en una demostración se participa sin código con un toque', async ({ page }) => {
+    const srv = await mockSupabase(page);
+    await page.goto('/vote/ABC234');
+    await page.getByRole('button', { name: 'Participar en la demostración' }).click();
+    await expect(page.getByText('¿Cómo se juega?')).toBeVisible();
+    expect(srv.activated).toBe(true);
+    srv.status = 'VOTING';
+    const group = page.getByRole('radiogroup', { name: '¿Qué tan graciosa te parece?' });
+    await expect(group).toBeVisible({ timeout: 15_000 });
+    await group.getByRole('radio', { name: /^4 puntos/ }).click();
+    await expect.poll(() => srv.votes.at(-1)?.score).toBe(4);
+  });
+
   test('evento inexistente', async ({ page }) => {
     await mockSupabase(page);
     await page.goto('/vote/ZZZ999');

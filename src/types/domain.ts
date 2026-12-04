@@ -109,6 +109,8 @@ export interface EventRow {
   status: EventStatus;
   photos_locked_at: string | null;
   created_at: string;
+  /** Solo demostraciones: las familias simuladas votan solas (migración 0006). */
+  demo_autopilot?: boolean;
 }
 
 export interface EventSettingsRow {

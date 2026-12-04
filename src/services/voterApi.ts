@@ -56,6 +56,9 @@ export const voterApi = {
       p_access_code: accessCode,
       p_device_label: deviceLabel.slice(0, 120),
     }),
+  /** Solo en eventos de demostración: entrar sin código familiar. */
+  joinDemo: (eventCode: string, deviceLabel: string) =>
+    callRpc<ActivationResult | Fail>('join_demo_guest', { p_event_code: eventCode, p_device_label: deviceLabel.slice(0, 120) }),
   state: (token: string) => callRpc<VoterState | Fail>('get_voter_state', { p_token: token }),
   vote: (token: string, roundId: string, score: number, idempotencyKey: string) =>
     callRpc<VoteResult | Fail>('cast_vote', {

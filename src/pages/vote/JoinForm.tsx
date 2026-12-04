@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { KeyRound } from 'lucide-react';
+import { KeyRound, PartyPopper } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { InstitutionLogo, ZooClickLogo } from '@/components/brand/Logo';
 import { normalizeAccessCode } from '@/lib/codes';
@@ -14,10 +14,42 @@ function deviceLabel(): string {
   return `${os} · ${br}`;
 }
 
-export function JoinForm({ eventCode, eventName, notice, onJoined }: { eventCode: string; eventName?: string; notice?: string | null; onJoined: (token: string) => void }) {
+export function JoinForm({
+  eventCode,
+  eventName,
+  isDemo = false,
+  notice,
+  onJoined,
+}: {
+  eventCode: string;
+  eventName?: string;
+  isDemo?: boolean;
+  notice?: string | null;
+  onJoined: (token: string) => void;
+}) {
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(notice ?? null);
   const [busy, setBusy] = useState(false);
+  const [guestBusy, setGuestBusy] = useState(false);
+
+  // Demostración: cualquiera que escanee el QR puede participar sin código familiar.
+  const joinAsGuest = async () => {
+    setGuestBusy(true);
+    setError(null);
+    try {
+      const res = await voterApi.joinDemo(eventCode, deviceLabel());
+      if (!res.ok) {
+        setError(messageFor(res.error));
+        return;
+      }
+      sessionStore.set(eventCode, res.session_token);
+      onJoined(res.session_token);
+    } catch (err) {
+      setError(toAppError(err).message);
+    } finally {
+      setGuestBusy(false);
+    }
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,6 +79,21 @@ export function JoinForm({ eventCode, eventName, notice, onJoined }: { eventCode
     <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-6 px-5 py-10">
       <InstitutionLogo className="h-16" />
       <ZooClickLogo size="md" slogan />
+      {isDemo && (
+        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="card w-full space-y-3 border-4 border-tropical-400 p-6 text-center">
+          <span className="chip bg-tropical-400 text-jungle-950">MODO DEMOSTRACIÓN</span>
+          <p className="font-display text-2xl font-bold text-jungle-900">¡Prueba ZooClick ahora mismo!</p>
+          <p className="text-sm text-jungle-800/80">No necesitas código: entra con un toque y califica las fotos como lo hará cada familia el día del evento.</p>
+          <Button size="xl" variant="gold" className="w-full" loading={guestBusy} icon={<PartyPopper />} onClick={() => void joinAsGuest()}>
+            Participar en la demostración
+          </Button>
+          {error && (
+            <p role="alert" className="rounded-2xl bg-mango-500/15 p-3 text-sm font-bold text-mango-600">
+              {error}
+            </p>
+          )}
+        </motion.div>
+      )}
       <motion.form
         onSubmit={submit}
         initial={{ y: 30, opacity: 0 }}
@@ -82,7 +129,7 @@ export function JoinForm({ eventCode, eventName, notice, onJoined }: { eventCode
             Lo encuentras en la tarjeta que te entregaron los organizadores.
           </span>
         </label>
-        {error && (
+        {error && !isDemo && (
           <p role="alert" className="rounded-2xl bg-mango-500/15 p-3 text-sm font-bold text-mango-600">
             {error}
           </p>

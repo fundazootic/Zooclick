@@ -410,8 +410,60 @@ export default function ControlTab() {
               <FlaskConical /> Herramientas de demostración
             </h2>
             <p className="text-sm">Solo disponibles en eventos DEMO. Nunca afectan eventos reales.</p>
+            <div className="space-y-2 rounded-2xl bg-emerald-50 p-4 text-sm">
+              <p className="font-bold">📱 Cualquier persona puede participar</p>
+              <p>
+                Quien escanee el QR de la pantalla verá el botón <strong>«Participar en la demostración»</strong> y entra sin código. Ideal para
+                mostrar la dinámica a un grupo.
+              </p>
+              <label className="flex items-start gap-3 rounded-xl bg-white p-3">
+                <input
+                  type="checkbox"
+                  className="mt-1 size-5"
+                  checked={!!event.demo_autopilot}
+                  disabled={busy === 'auto'}
+                  onChange={(e) =>
+                    void run(
+                      'auto',
+                      () => adminApi.demoSetAutopilot(event.id, e.target.checked),
+                      e.target.checked ? 'Piloto automático activado' : 'Piloto automático desactivado',
+                    )
+                  }
+                />
+                <span>
+                  <span className="block font-bold">Piloto automático</span>
+                  Las familias simuladas se conectan y votan solas, poco a poco, en cada fotografía. Así el contador de votos se mueve en la pantalla
+                  mientras ustedes votan desde sus celulares.
+                </span>
+              </label>
+            </div>
             {demoMsg && <Spinner label={demoMsg} className="text-jungle-900" />}
             <div className="flex flex-wrap gap-2">
+              {status === 'DRAFT' && (
+                <Button
+                  size="lg"
+                  variant="gold"
+                  disabled={!!demoMsg}
+                  onClick={async () => {
+                    try {
+                      const d = await adminApi.dashboard(event.id);
+                      if (d.participants === 0) await seedDemoEvent(event.id, 12, setDemoMsg);
+                      setDemoMsg('Activando piloto automático…');
+                      await adminApi.demoSetAutopilot(event.id, true);
+                      setDemoMsg('Abriendo la sala de espera…');
+                      await adminApi.openLobby(event.id);
+                      toast('¡Demostración lista! Escaneen el QR de la pantalla para participar.', 'success');
+                    } catch (e) {
+                      toast(toAppError(e).message, 'error');
+                    } finally {
+                      setDemoMsg(null);
+                      await Promise.all([loadOverview(), reload()]);
+                    }
+                  }}
+                >
+                  ✨ Preparar todo en un clic
+                </Button>
+              )}
               {status === 'DRAFT' && (
                 <Button
                   variant="secondary"

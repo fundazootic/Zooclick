@@ -75,6 +75,7 @@ export default function VotePage() {
         <JoinForm
           eventCode={eventCode}
           eventName={state?.name}
+          isDemo={state?.is_demo ?? false}
           notice={joinNotice}
           onJoined={(t) => {
             unlockAudio();

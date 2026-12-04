@@ -74,7 +74,16 @@ En **Resultados y reportes**: ranking completo con criterio de desempate aplicad
 
 ## 8. Modo demostración
 
-En un evento de demostración, el centro de control permite cargar 12 participantes ficticios con ilustraciones sintéticas, conectar familias simuladas, simular votos (aleatorios, empate o baja participación), simular pérdida de conexión en el celular y **reiniciar la demostración**. Úselo para ensayos y capacitación; nunca use fotos reales en demostraciones.
+Pensado para ensayos y para explicar la dinámica a un grupo (por ejemplo, Talento Humano):
+
+1. Cree un evento marcando **demostración**.
+2. En **Centro de control → Herramientas de demostración** pulse **✨ Preparar todo en un clic**: carga 12 participantes ficticios con ilustraciones, activa el **piloto automático** y abre la sala de espera.
+3. Proyecte la pantalla gigante. **Cualquier persona** que escanee el QR verá el botón **«Participar en la demostración»** y entra sin código (queda como “Invitado 1”, “Invitado 2”…). Quien llegue cuando el concurso ya empezó vota desde la foto siguiente.
+4. Pulse **Iniciar concurso**. Los invitados y las familias simuladas quedan habilitados automáticamente.
+5. Con el **piloto automático** las familias simuladas votan solas, poco a poco, en cada foto: el contador de votos sube en pantalla mientras los invitados votan desde sus celulares.
+6. Siga con resultados y premiación como en un evento real. Al terminar, **Reiniciar demostración** permite repetirla (los invitados siguen conectados).
+
+Herramientas adicionales: conectar familias simuladas, simular votos (aleatorios, empate o baja participación) y simular pérdida de conexión en el celular. Estas funciones —incluido el ingreso sin código— **solo funcionan en eventos de demostración**; en un evento real cada familia necesita su código de un solo uso. Nunca use fotos reales en demostraciones.
 
 ## 9. Después del evento
 
