@@ -2,14 +2,17 @@ import { expect, test } from '@playwright/test';
 import { mockSupabase } from './mockSupabase';
 
 test.describe('inicio', () => {
-  test('muestra la marca y valida el código del evento', async ({ page }) => {
+  test('muestra la marca y entra automáticamente al escribir el código del evento', async ({ page }) => {
+    await mockSupabase(page);
     await page.goto('/');
     await expect(page).toHaveTitle(/ZooClick – La foto más divertida/);
     await expect(page.getByText('Una aventura, una foto, muchas risas.').first()).toBeVisible();
-    const btn = page.getByRole('button', { name: 'Ir a votar' });
-    await expect(btn).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Ir a votar' })).toBeDisabled();
+    await page.getByLabel('Código del evento').fill('abc23');
+    await expect(page).toHaveURL(/\/$/);
     await page.getByLabel('Código del evento').fill('abc234');
-    await expect(btn).toBeEnabled();
+    await expect(page).toHaveURL(/\/vote\/ABC234$/);
+    await expect(page.getByRole('heading', { name: '¡Únete a la aventura!' })).toBeVisible();
   });
 
   test('ruta inexistente muestra página amigable', async ({ page }) => {
@@ -59,7 +62,7 @@ test.describe('pantalla gigante', () => {
     const srv = await mockSupabase(page);
     await page.goto('/screen/ABC234');
     await expect(page.getByAltText(/QR/i).first()).toBeVisible();
-    await expect(page.getByText('ABC234').first()).toBeVisible();
+    await expect(page.getByTestId('event-code')).toHaveText('ABC234');
     srv.status = 'AWARDS';
     srv.awardsStep = 1;
     await expect(page.getByText('FOTO-003').first()).toBeVisible({ timeout: 15_000 });

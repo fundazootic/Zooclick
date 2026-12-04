@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { motion } from 'motion/react';
 import { JungleBackground } from '@/components/brand/JungleBackground';
@@ -10,6 +10,10 @@ export default function HomePage() {
   const navigate = useNavigate();
   const [code, setCode] = useState('');
   const valid = isValidEventCode(normalizeEventCode(code));
+  // Al completar un código válido se entra automáticamente, sin pulsar botones.
+  useEffect(() => {
+    if (valid) navigate(`/vote/${normalizeEventCode(code)}`);
+  }, [valid, code, navigate]);
   return (
     <JungleBackground dense>
       <main className="mx-auto flex min-h-dvh max-w-lg flex-col items-center justify-center gap-8 px-5 text-center">
@@ -24,7 +28,7 @@ export default function HomePage() {
           }}
         >
           <h1 className="text-2xl font-bold">¿Tienes el código del evento?</h1>
-          <p className="text-sm text-jungle-800/80">Lo ideal es escanear el código QR de la pantalla gigante. También puedes escribir el código de 6 letras del evento.</p>
+          <p className="text-sm text-jungle-800/80">Lo ideal es escanear el código QR de la pantalla gigante. También puedes escribir el código del evento que aparece en la pantalla: entrarás automáticamente.</p>
           <input
             className="input text-center font-display text-3xl tracking-[0.3em] uppercase"
             value={code}

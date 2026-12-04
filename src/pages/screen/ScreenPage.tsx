@@ -107,6 +107,15 @@ function Centered({ children }: { children: React.ReactNode }) {
   return <div className="flex h-full flex-col items-center justify-center text-center">{children}</div>;
 }
 
+/** Dominio sin protocolo, para que el público lo escriba a mano. */
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+}
+
 function Header({ state, compact = false }: { state: PublicState; compact?: boolean }) {
   return (
     <div className={`absolute inset-x-0 top-0 flex items-center justify-between px-12 ${compact ? 'pt-6' : 'pt-10'}`}>
@@ -116,6 +125,7 @@ function Header({ state, compact = false }: { state: PublicState; compact?: bool
       </div>
       <div className="text-right">
         <p className={`font-display font-bold ${compact ? 'text-2xl' : 'text-3xl'}`}>{state.name}</p>
+        <p className={`font-display font-bold text-tropical-300 ${compact ? 'text-xl' : 'text-2xl'}`}>Código: {state.event_code}</p>
         {state.is_demo && <span className="chip bg-tropical-400 text-jungle-950">MODO DEMOSTRACIÓN</span>}
       </div>
     </div>
@@ -256,9 +266,16 @@ function Lobby({ state, progress, url }: { state: PublicState; progress: RoundPr
           </div>
         </div>
         <div className="flex flex-col items-center gap-5">
-          <QrCode text={url} size={520} />
-          <p className="font-display text-3xl">o ingresa a</p>
-          <p className="rounded-2xl bg-cream-50 px-6 py-3 font-mono text-3xl font-bold text-jungle-900">{url.replace(/^https?:\/\//, '')}</p>
+          <QrCode text={url} size={440} />
+          <div className="w-full rounded-3xl bg-tropical-400 px-8 py-4 text-center text-jungle-950 shadow-soft">
+            <p className="font-display text-2xl font-bold uppercase tracking-wide">Código del evento</p>
+            <p className="font-display text-8xl font-bold leading-none tracking-[0.15em]" data-testid="event-code">
+              {state.event_code}
+            </p>
+          </div>
+          <p className="max-w-[560px] text-center text-2xl leading-snug">
+            ¿Sin cámara? Entra a <strong className="font-mono">{hostOf(url)}</strong> y escribe el código.
+          </p>
         </div>
       </div>
     </div>
@@ -320,12 +337,11 @@ function RoundView({ state, progress, remaining, url }: { state: PublicState; pr
           ))}
         </div>
         <div className="mt-auto flex items-center gap-4">
-          <QrCode text={url} size={110} />
-          <p className="text-lg leading-tight opacity-90">
-            ¿Aún no te conectas?
-            <br />
-            Escanea y usa tu código familiar.
-          </p>
+          <QrCode text={url} size={120} />
+          <div className="leading-tight">
+            <p className="text-lg opacity-90">¿Aún no te conectas? Escanea o usa el código:</p>
+            <p className="font-display text-5xl font-bold tracking-[0.12em] text-tropical-300">{state.event_code}</p>
+          </div>
         </div>
       </aside>
     </div>
