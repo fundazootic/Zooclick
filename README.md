@@ -1,9 +1,9 @@
-# ZooClick – La foto más divertida
+# ZooClick – La foto más creativa
 
-> **Una aventura, una foto, muchas risas.**
+> **Una aventura, una foto, mucha creatividad.**
 > Plataforma de concurso fotográfico en vivo de la **Fundación Zoológica de Cali**.
 
-ZooClick permite que las familias califiquen, desde su celular y en tiempo real, las fotografías más divertidas tomadas por los niños durante la visita al zoológico. Las fotos son anónimas, se proyectan en una pantalla gigante y, al final, una ceremonia revela el TOP 4.
+ZooClick permite que las familias califiquen, desde su celular y en tiempo real, las fotografías más creativas tomadas por los niños durante la visita al zoológico. Las fotos son anónimas, se proyectan en una pantalla gigante y, al final, una ceremonia revela el TOP 4.
 
 | Interfaz | Ruta | Uso |
 |---|---|---|

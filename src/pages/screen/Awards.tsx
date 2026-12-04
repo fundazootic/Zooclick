@@ -233,7 +233,7 @@ export function Podium({ awards, replay }: { awards: AwardEntry[]; replay: numbe
     <div key={replay} className="flex h-full flex-col items-center justify-end pb-0">
       <motion.div initial={{ opacity: 0, y: -40 }} animate={{ opacity: 1, y: 0 }} className="mb-6 text-center">
         <h1 className="font-display text-7xl font-bold text-tropical-300 text-outline">¡Felicitaciones a nuestros exploradores!</h1>
-        <p className="mt-2 font-display text-3xl text-cream-100">Gracias por capturar la diversión.</p>
+        <p className="mt-2 font-display text-3xl text-cream-100">Gracias por capturar la creatividad.</p>
         <p className="mt-1 font-display text-4xl font-bold text-tropical-300">¡Nuestro Trabajo es Pasión por la Vida!</p>
       </motion.div>
       <div className="flex items-end gap-6" style={{ perspective: 1200 }}>

@@ -2,7 +2,7 @@
   "name": "zooclick-fzc",
   "private": true,
   "version": "1.0.0",
-  "description": "ZooClick – La foto más divertida. Plataforma de concurso fotográfico en vivo de la Fundación Zoológica de Cali.",
+  "description": "ZooClick – La foto más creativa. Plataforma de concurso fotográfico en vivo de la Fundación Zoológica de Cali.",
   "type": "module",
   "engines": {
     "node": ">=20.19"

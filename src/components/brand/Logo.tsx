@@ -30,7 +30,7 @@ export function ZooClickLogo({ size = 'md', slogan = false }: { size?: 'sm' | 'm
           <span className="text-cream-50">Click</span>
         </span>
       </div>
-      {slogan && <p className="mt-1 font-display text-lg text-cream-100/90">Una aventura, una foto, muchas risas.</p>}
+      {slogan && <p className="mt-1 font-display text-lg text-cream-100/90">Una aventura, una foto, mucha creatividad.</p>}
     </div>
   );
 }

@@ -261,7 +261,7 @@ function PrintableCards({ eventName, eventCode, codes }: { eventName: string; ev
                     fontWeight: 700,
                   }}
                 >
-                  ZooClick – La foto más divertida
+                  ZooClick – La foto más creativa
                 </div>
                 <div style={{ fontSize: 11 }}>{eventName}</div>
               </div>

@@ -287,13 +287,13 @@ function Lobby({ state, progress, url }: { state: PublicState; progress: RoundPr
             {state.is_demo
               ? '¡Esto es una demostración! Escanea el código QR con tu celular, entra con un toque y vota como lo harán las familias.'
               : familyCodes
-                ? 'Escanea el código QR, ingresa tu código de acceso y prepárate para elegir las fotografías más divertidas del zoológico.'
-                : 'Escanea el código QR, entra a la sala con un toque y prepárate para elegir las fotografías más divertidas del zoológico.'}
+                ? 'Escanea el código QR, ingresa tu código de acceso y prepárate para elegir las fotografías más creativas del zoológico.'
+                : 'Escanea el código QR, entra a la sala con un toque y prepárate para elegir las fotografías más creativas del zoológico.'}
           </p>
           <ol className="mt-10 space-y-4 text-3xl font-semibold">
             <li>📱 1. Escanea el código QR con la cámara del celular.</li>
             <li>{step2}</li>
-            <li>😂 3. ¡Califica cada foto del 1 al 5!</li>
+            <li>🎨 3. ¡Califica cada foto del 1 al 5!</li>
           </ol>
           <div className="mt-12 inline-flex items-center gap-6 rounded-3xl bg-cream-50/10 px-8 py-5">
             <span className="text-7xl">👨‍👩‍👧</span>
@@ -356,7 +356,7 @@ function RoundView({
             FOTOGRAFÍA {state.round_number} DE {state.total_rounds}
           </p>
         </div>
-        <p className="text-center font-display text-5xl font-bold leading-tight">¿Qué tan graciosa te parece?</p>
+        <p className="text-center font-display text-5xl font-bold leading-tight">¿Qué tan creativa te parece?</p>
         {s === 'VOTING' ? (
           <div className="card-dark space-y-4 p-6">
             <p className="text-2xl font-semibold">Tiempo restante</p>
@@ -364,7 +364,7 @@ function RoundView({
           </div>
         ) : (
           <div className="card-dark p-6 text-center">
-            <p className="font-display text-4xl font-bold text-tropical-300">{s === 'TRANSITION' ? '¡Más risas en camino!' : 'Votación cerrada'}</p>
+            <p className="font-display text-4xl font-bold text-tropical-300">{s === 'TRANSITION' ? '¡Más creatividad en camino!' : 'Votación cerrada'}</p>
             <p className="mt-2 text-2xl">{s === 'TRANSITION' ? 'Preparando la siguiente fotografía…' : 'Esperando al presentador…'}</p>
           </div>
         )}

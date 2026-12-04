@@ -27,11 +27,11 @@ import { JoinForm } from './JoinForm';
 
 const LOBBY_MESSAGES = [
   '¡Estás dentro de la aventura!',
-  '¡Prepara tus mejores risas!',
+  '¡Prepara tu ojo creativo!',
   'Estamos esperando a los demás exploradores.',
   '¡El concurso está por comenzar!',
 ];
-const WAIT_MESSAGES = ['¡Excelente!', '¡Gracias por participar!', '¡Sigamos explorando!', 'Preparando la siguiente fotografía.', '¡Más risas en camino!'];
+const WAIT_MESSAGES = ['¡Excelente!', '¡Gracias por participar!', '¡Sigamos explorando!', 'Preparando la siguiente fotografía.', '¡Más creatividad en camino!'];
 
 function useRotating(list: string[], ms = 3500) {
   const [i, setI] = useState(0);
@@ -282,7 +282,7 @@ function VoterStage({ state, token, sync, simOffline, setSimOffline, onInvalidSe
                 <p className="font-display text-xl font-bold">¿Cómo se juega?</p>
                 <ol className="list-decimal space-y-1 pl-5 font-semibold">
                   <li>Mira la fotografía en la pantalla gigante y en tu celular.</li>
-                  <li>Toca una carita del 1 al 5 según qué tan graciosa te parezca.</li>
+                  <li>Toca una carita del 1 al 5 según qué tan creativa te parezca.</li>
                   <li>Puedes cambiar tu voto mientras el tiempo no termine.</li>
                   <li>¡Las fotos son anónimas! Vota con honestidad.</li>
                 </ol>
@@ -322,7 +322,7 @@ function VoterStage({ state, token, sync, simOffline, setSimOffline, onInvalidSe
                 </div>
               ) : (
                 <>
-                  <p className="text-center font-display text-2xl font-bold">¿Qué tan graciosa te parece?</p>
+                  <p className="text-center font-display text-2xl font-bold">¿Qué tan creativa te parece?</p>
                   <RatingButtons selected={myScore} pending={pending} disabled={!votingOpen || simOffline} onSelect={onSelect} />
                   <div aria-live="polite" className="min-h-14 text-center">
                     {verifying ? (
@@ -408,7 +408,7 @@ function AwardsMobile({ state }: { state: PublicState }) {
       {state.status === 'FINISHED' && (
         <div className="space-y-1">
           <p className="flex items-center justify-center gap-2 font-semibold">
-            <PartyPopper className="size-5" /> Gracias por capturar la diversión.
+            <PartyPopper className="size-5" /> Gracias por capturar la creatividad.
           </p>
           <p className="font-display text-xl font-bold text-tropical-300">¡Nuestro Trabajo es Pasión por la Vida!</p>
         </div>

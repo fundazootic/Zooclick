@@ -16,7 +16,7 @@ interface Props {
 export function RatingButtons({ selected, pending, disabled, onSelect }: Props) {
   const reduce = useReducedMotion();
   return (
-    <div role="radiogroup" aria-label="¿Qué tan graciosa te parece?" className="grid grid-cols-5 gap-1.5 sm:gap-3">
+    <div role="radiogroup" aria-label="¿Qué tan creativa te parece?" className="grid grid-cols-5 gap-1.5 sm:gap-3">
       {RATINGS.map((r) => {
         const isSel = selected === r.score;
         const isPending = pending === r.score;

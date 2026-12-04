@@ -2,7 +2,7 @@
 
 ## Proyecto
 
-ZooClick – La foto más divertida (Fundación Zoológica de Cali). Concurso fotográfico en vivo: admin (`/admin`), proyector (`/screen/:code`), votación móvil (`/vote/:code`). Todo el texto de usuario y la documentación están **en español**.
+ZooClick – La foto más creativa (Fundación Zoológica de Cali). Concurso fotográfico en vivo: admin (`/admin`), proyector (`/screen/:code`), votación móvil (`/vote/:code`). Todo el texto de usuario y la documentación están **en español**.
 
 ## Reglas no negociables
 

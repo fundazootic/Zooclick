@@ -5,8 +5,8 @@ test.describe('inicio', () => {
   test('muestra la marca y entra automáticamente al escribir el código del evento', async ({ page }) => {
     await mockSupabase(page);
     await page.goto('/');
-    await expect(page).toHaveTitle(/ZooClick – La foto más divertida/);
-    await expect(page.getByText('Una aventura, una foto, muchas risas.').first()).toBeVisible();
+    await expect(page).toHaveTitle(/ZooClick – La foto más creativa/);
+    await expect(page.getByText('Una aventura, una foto, mucha creatividad.').first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Ir a votar' })).toBeDisabled();
     await page.getByLabel('Código del evento').fill('abc23');
     await expect(page).toHaveURL(/\/$/);
@@ -31,7 +31,7 @@ test.describe('votación desde el celular', () => {
     expect(srv.activated).toBe(true);
     srv.status = 'VOTING';
     const group = page.getByRole('radiogroup', {
-      name: '¿Qué tan graciosa te parece?',
+      name: '¿Qué tan creativa te parece?',
     });
     await expect(group).toBeVisible({ timeout: 15_000 });
     await group.getByRole('radio', { name: /^2 puntos/ }).click();
@@ -68,7 +68,7 @@ test.describe('votación desde el celular', () => {
 
     srv.status = 'VOTING';
     const group = page.getByRole('radiogroup', {
-      name: '¿Qué tan graciosa te parece?',
+      name: '¿Qué tan creativa te parece?',
     });
     await expect(group).toBeVisible({ timeout: 15_000 });
     await group.getByRole('radio', { name: /^5 puntos/ }).click();
@@ -87,7 +87,7 @@ test.describe('votación desde el celular', () => {
     expect(srv.activated).toBe(true);
     srv.status = 'VOTING';
     const group = page.getByRole('radiogroup', {
-      name: '¿Qué tan graciosa te parece?',
+      name: '¿Qué tan creativa te parece?',
     });
     await expect(group).toBeVisible({ timeout: 15_000 });
     await group.getByRole('radio', { name: /^4 puntos/ }).click();
