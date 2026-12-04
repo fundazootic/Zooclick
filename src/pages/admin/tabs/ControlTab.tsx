@@ -24,6 +24,7 @@ import { SyncDot } from '@/components/game/ConnectionBanner';
 import { TimerBar } from '@/components/game/TimerBar';
 import { useCountdown } from '@/hooks/useCountdown';
 import { usePublicState } from '@/hooks/usePublicState';
+import { startPoller } from '@/lib/poller';
 import { useServerClock } from '@/hooks/useServerClock';
 import { useSignedUrl } from '@/hooks/useSignedUrl';
 import { voteUrl } from '@/lib/env';
@@ -84,41 +85,38 @@ export default function ControlTab() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [demoMsg, setDemoMsg] = useState<string | null>(null);
 
-  const loadOverview = useCallback(async () => {
-    try {
-      setOv(await adminApi.overview(event.id));
-    } catch {
-      /* reintento */
-    }
-  }, [event.id]);
+  const fetchOverview = useCallback(async () => setOv(await adminApi.overview(event.id)), [event.id]);
+  const loadOverview = useCallback(() => fetchOverview().catch(() => undefined), [fetchOverview]);
 
+  // Sin solaparse (con setInterval, si Supabase se pone lento las consultas se acumulan
+  // y terminan congelando el panel) y con espera creciente si falla.
   useEffect(() => {
-    void loadOverview();
-    const id = window.setInterval(loadOverview, 1000);
-    return () => window.clearInterval(id);
-  }, [loadOverview, state?.version]);
+    const poller = startPoller(fetchOverview, { intervalMs: 1_500, maxDelayMs: 10_000 });
+    return () => poller.stop();
+  }, [fetchOverview, state?.version]);
 
   // Sala de espera: listado de familias para confirmar votantes.
   const inLobby = state?.status === 'LOBBY';
   useEffect(() => {
     if (!inLobby) return;
     let alive = true;
-    const load = async () => {
-      const f = await adminApi.familyStatus(event.id).catch(() => null);
-      if (!alive || !f) return;
-      setFamilies(f);
-      setSelected((prev) => {
-        const next = new Set(prev);
-        for (const x of f) if (x.activated && !prev.has(`seen:${x.family_id}`)) next.add(x.family_id);
-        for (const x of f) if (x.activated) next.add(`seen:${x.family_id}`);
-        return next;
-      });
-    };
-    void load();
-    const id = window.setInterval(load, 3000);
+    const poller = startPoller(
+      async () => {
+        const f = await adminApi.familyStatus(event.id);
+        if (!alive) return;
+        setFamilies(f);
+        setSelected((prev) => {
+          const next = new Set(prev);
+          for (const x of f) if (x.activated && !prev.has(`seen:${x.family_id}`)) next.add(x.family_id);
+          for (const x of f) if (x.activated) next.add(`seen:${x.family_id}`);
+          return next;
+        });
+      },
+      { intervalMs: 3_000, maxDelayMs: 15_000 },
+    );
     return () => {
       alive = false;
-      window.clearInterval(id);
+      poller.stop();
     };
   }, [inLobby, event.id]);
 

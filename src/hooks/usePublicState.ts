@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
+import { startPoller } from '@/lib/poller';
 import { supabase } from '@/lib/supabase';
 import { publicApi } from '@/services/publicApi';
 import type { PublicState } from '@/types/domain';
@@ -17,7 +18,8 @@ interface Options {
  * Estado oficial del evento:
  *  1. Carga inicial por RPC.
  *  2. Suscripción Realtime a `event_public_state` (sin datos privados).
- *  3. Consulta periódica de respaldo: cada 2 s si Realtime falla, cada 12 s si está activo.
+ *  3. Consulta periódica de respaldo: cada 2-3 s si Realtime falla, cada 12 s si está activo
+ *     (nunca dos consultas a la vez; si el servidor falla, espera cada vez más).
  *  4. Re-sincronización al volver a la pestaña o recuperar la red.
  * Solo se aceptan versiones más nuevas (evita retrocesos por mensajes desordenados).
  */
@@ -39,7 +41,8 @@ export function usePublicState(eventCode: string | undefined, opts: Options = {}
     }
   }, []);
 
-  const refresh = useCallback(async () => {
+  /** Consulta el estado; lanza el error para que el sondeo espere más si el servidor falla. */
+  const load = useCallback(async () => {
     if (!eventCode || offlineRef.current) {
       if (offlineRef.current) setSync('offline');
       return;
@@ -54,10 +57,13 @@ export function usePublicState(eventCode: string | undefined, opts: Options = {}
       apply(s);
       setLastOkAt(Date.now());
       setSync(realtimeOk.current ? 'live' : 'polling');
-    } catch {
+    } catch (err) {
       setSync('offline');
+      throw err;
     }
   }, [eventCode, apply]);
+
+  const refresh = useCallback(() => load().catch(() => undefined), [load]);
 
   // Realtime
   useEffect(() => {
@@ -65,19 +71,15 @@ export function usePublicState(eventCode: string | undefined, opts: Options = {}
     let channel: RealtimeChannel | null = null;
     channel = supabase
       .channel(`public-state-${eventCode}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'event_public_state', filter: `event_code=eq.${eventCode}` },
-        (payload) => {
-          if (offlineRef.current) return;
-          if (payload.eventType === 'DELETE') {
-            setNotFound(true);
-            return;
-          }
-          apply(payload.new as PublicState);
-          setLastOkAt(Date.now());
-        },
-      )
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'event_public_state', filter: `event_code=eq.${eventCode}` }, (payload) => {
+        if (offlineRef.current) return;
+        if (payload.eventType === 'DELETE') {
+          setNotFound(true);
+          return;
+        }
+        apply(payload.new as PublicState);
+        setLastOkAt(Date.now());
+      })
       .subscribe((status) => {
         realtimeOk.current = status === 'SUBSCRIBED';
         if (status === 'SUBSCRIBED') {
@@ -93,50 +95,42 @@ export function usePublicState(eventCode: string | undefined, opts: Options = {}
     };
   }, [eventCode, apply, refresh]);
 
-  // Consulta periódica de respaldo
+  // Consulta periódica de respaldo (sin solaparse y con espera creciente si el servidor falla).
+  const fallbackMs = opts.driveTicks ? 2_000 : 3_000;
   useEffect(() => {
     if (!eventCode) return;
-    void refresh();
-    let timer: number;
-    const loop = () => {
-      const delay = realtimeOk.current && !offlineRef.current ? 12_000 : 2_000;
-      timer = window.setTimeout(async () => {
-        await refresh();
-        loop();
-      }, delay);
+    const poller = startPoller(load, {
+      intervalMs: () => (realtimeOk.current && !offlineRef.current ? 12_000 : fallbackMs),
+      jitter: 0.25,
+      maxDelayMs: 15_000,
+    });
+    const onWake = () => {
+      if (document.visibilityState === 'visible') poller.now();
     };
-    loop();
-    const onWake = () => void refresh();
     window.addEventListener('online', onWake);
     window.addEventListener('focus', onWake);
     document.addEventListener('visibilitychange', onWake);
     return () => {
-      window.clearTimeout(timer);
+      poller.stop();
       window.removeEventListener('online', onWake);
       window.removeEventListener('focus', onWake);
       document.removeEventListener('visibilitychange', onWake);
     };
-  }, [eventCode, refresh]);
+  }, [eventCode, load, fallbackMs]);
 
   // Motor de tiempo (proyector / panel): solicita al servidor avanzar las fases vencidas.
+  const ticking = !!opts.driveTicks && !!state && ['COUNTDOWN', 'VOTING', 'TRANSITION'].includes(state.status);
   useEffect(() => {
-    if (!opts.driveTicks || !eventCode || !state) return;
-    if (!['COUNTDOWN', 'VOTING', 'TRANSITION'].includes(state.status)) return;
-    let busy = false;
-    const id = window.setInterval(async () => {
-      if (busy || offlineRef.current) return;
-      busy = true;
-      try {
-        const s = await publicApi.tick(eventCode);
-        apply(s);
-      } catch {
-        /* reintento en el siguiente intervalo */
-      } finally {
-        busy = false;
-      }
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [opts.driveTicks, eventCode, state?.status, state, apply]);
+    if (!ticking || !eventCode) return;
+    const poller = startPoller(
+      async () => {
+        if (offlineRef.current) return;
+        apply(await publicApi.tick(eventCode));
+      },
+      { intervalMs: 1_000, maxDelayMs: 5_000, immediate: false },
+    );
+    return () => poller.stop();
+  }, [ticking, eventCode, apply]);
 
   return { state, notFound, sync, lastOkAt, refresh };
 }

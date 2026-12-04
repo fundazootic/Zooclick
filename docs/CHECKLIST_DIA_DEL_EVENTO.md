@@ -19,6 +19,8 @@
 ## Montaje en sitio (2 h antes)
 
 - [ ] Wi-Fi para el público probado (o verificación de cobertura de datos móviles); anote la red y contraseña en carteles.
+- [ ] El computador del **panel y el proyector** NO comparte el Wi-Fi del público: cable de red, otra red o un hotspot propio (con 60 celulares, cada foto son ~15 MB que pasan por el mismo punto de acceso a la vez).
+- [ ] Panel y proyector abiertos con la versión más reciente (Ctrl+Shift+R justo antes de empezar).
 - [ ] Computador del proyector conectado por cable si es posible, con cargador, suspensión y protector de pantalla **desactivados**.
 - [ ] Navegador del proyector en `/screen/CODIGO`, clic en “activar sonido y pantalla completa”, volumen probado.
 - [ ] Segundo dispositivo con `/admin` abierto (centro de control) y un tercero de respaldo con la sesión iniciada.
@@ -38,6 +40,7 @@
 - [ ] Iniciar el concurso solo cuando la mayoría esté conectada.
 - [ ] Observar votos frente al mínimo en cada ronda; usar extensión si se requiere.
 - [ ] Ante un problema general (corte de luz, red): **Pausar**, resolver, **Reanudar**.
+- [ ] Si el panel o el proyector se congelan: recargue esa pestaña (F5). El concurso, los votos y el tiempo viven en el servidor; al recargar continúa donde iba.
 - [ ] No cerrar la pestaña del proyector ni la del centro de control.
 
 ## Resultados y premiación

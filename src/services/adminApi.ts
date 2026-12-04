@@ -4,8 +4,20 @@ import type { Dashboard, EventRow, EventSettingsRow, FamilyRow, FamilyStatus, Pa
 import type { ParticipantRow } from '@/lib/csv';
 import { callRpc as baseRpc } from './rpc';
 
-/** Las operaciones del panel (calcular resultados, importar, sembrar demo) pueden tardar más que las del público. */
-const callRpc = <T>(fn: string, args: Record<string, unknown> = {}) => baseRpc<T>(fn, args, 60_000);
+/** Operaciones que pueden tardar (calcular resultados, generar códigos, exportar, sembrar demo). */
+const SLOW = new Set([
+  'admin_duplicate_event',
+  'admin_generate_codes',
+  'admin_start_contest',
+  'admin_calculate_results',
+  'admin_export_results',
+  'admin_export_audit',
+  'admin_seed_demo',
+  'admin_demo_activate_all',
+  'admin_demo_simulate_votes',
+  'admin_reset_demo',
+]);
+const callRpc = <T>(fn: string, args: Record<string, unknown> = {}) => baseRpc<T>(fn, args, SLOW.has(fn) ? 90_000 : 20_000);
 
 async function must<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Promise<T> {
   const { data, error } = await p;

@@ -18,6 +18,7 @@ import { useOnline } from '@/hooks/useOnline';
 import { usePublicState } from '@/hooks/usePublicState';
 import { serverNow, useServerClock } from '@/hooks/useServerClock';
 import { normalizeEventCode } from '@/lib/codes';
+import { startPoller } from '@/lib/poller';
 import { messageFor, toAppError } from '@/lib/errors';
 import { ratingFor } from '@/lib/ratings';
 import { play, setSoundEnabled, unlockAudio } from '@/lib/sound';
@@ -177,8 +178,9 @@ function VoterStage({ state, token, sync, simOffline, setSimOffline, onInvalidSe
     void loadVoter();
   }, [loadVoter, state.round_id, state.status]);
   useEffect(() => {
-    const id = window.setInterval(() => void loadVoter(), 10_000);
-    return () => window.clearInterval(id);
+    // Latido sin solaparse y con desfase aleatorio: 60 celulares no consultan en el mismo instante.
+    const poller = startPoller(loadVoter, { intervalMs: 10_000, jitter: 0.2, immediate: false });
+    return () => poller.stop();
   }, [loadVoter]);
 
   // Al recuperar la conexión, verificar el estado del voto con el servidor.

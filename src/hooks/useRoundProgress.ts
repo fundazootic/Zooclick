@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { startPoller } from '@/lib/poller';
 import { publicApi } from '@/services/publicApi';
 import type { RoundProgress } from '@/types/domain';
 
@@ -8,19 +9,17 @@ export function useRoundProgress(eventCode: string | undefined, active: boolean,
   useEffect(() => {
     if (!eventCode) return;
     let cancelled = false;
-    const load = async () => {
-      try {
+    // Sin solaparse: si el servidor tarda, no se acumulan peticiones.
+    const poller = startPoller(
+      async () => {
         const p = await publicApi.progress(eventCode);
         if (!cancelled) setProgress(p);
-      } catch {
-        /* ignorar */
-      }
-    };
-    void load();
-    const id = window.setInterval(load, active ? intervalMs : 5000);
+      },
+      { intervalMs: active ? intervalMs : 5000, maxDelayMs: 10_000 },
+    );
     return () => {
       cancelled = true;
-      window.clearInterval(id);
+      poller.stop();
     };
   }, [eventCode, active, intervalMs]);
   return progress;
