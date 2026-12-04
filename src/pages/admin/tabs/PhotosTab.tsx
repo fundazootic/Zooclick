@@ -175,7 +175,7 @@ export default function PhotosTab() {
       )}
 
       <p className="font-bold">
-        {photos.length} fotografías · {photos.filter((p) => !p.participant_id).length} sin asociar
+        {photos.length} fotografías · {photos.filter((p) => !p.participant_id).length} sin niño asociado (opcional)
       </p>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {photos.map((p) => {

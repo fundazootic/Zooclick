@@ -12,7 +12,7 @@
 
 - [ ] Evento real creado y configurado; logotipo cargado.
 - [ ] Participantes importados y revisados (familias correctas, autorizaciones de nombre).
-- [ ] Todas las fotos cargadas y asociadas (ninguna “sin asociar”).
+- [ ] Todas las fotos cargadas (asociarlas a un niño es opcional; solo así se puede mostrar su nombre en la premiación).
 - [ ] En *Configuración → Ingreso de participantes*: modo elegido (código general recomendado) y decidido si se pide el nombre.
 - [ ] Solo con códigos por familia: ninguna foto con “participante sin familia”, códigos generados, **tarjetas impresas**, CSV guardado en un lugar seguro y tarjetas ordenadas por familia.
 

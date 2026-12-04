@@ -31,7 +31,7 @@ npx supabase link --project-ref SU_PROJECT_REF
 npx supabase db push
 ```
 
-**Opción B – Editor SQL del dashboard:** ejecute el contenido de cada archivo `.sql` en orden (`…0001_schema`, `…0002_security`, `…0003_engine`, `…0004_storage_realtime`, `…0005_demo_and_grants`, `20261204000001_demo_guests_autopilot`, `20261204000002_general_access`, `20261204000003_safeupdate_compat`, `20261204000004_live_crowd`).
+**Opción B – Editor SQL del dashboard:** ejecute el contenido de cada archivo `.sql` en orden (`…0001_schema`, `…0002_security`, `…0003_engine`, `…0004_storage_realtime`, `…0005_demo_and_grants`, `20261204000001_demo_guests_autopilot`, `20261204000002_general_access`, `20261204000003_safeupdate_compat`, `20261204000004_live_crowd`, `20261204000005_optional_photo_participant`).
 
 Las migraciones crean: tablas, RLS, funciones RPC, triggers de protección, los buckets `photos` (privado) y `branding` (público), las políticas de Storage y agregan `event_public_state` a la publicación `supabase_realtime`.
 

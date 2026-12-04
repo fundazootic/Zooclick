@@ -7,7 +7,17 @@ import { adminApi } from '@/services/adminApi';
 import { STATUS_LABELS, type Dashboard } from '@/types/domain';
 import { useEventCtx } from '../EventContext';
 
-export function Stat({ label, value, hint, tone = 'default' }: { label: string; value: number | string; hint?: string; tone?: 'default' | 'warn' | 'ok' }) {
+export function Stat({
+  label,
+  value,
+  hint,
+  tone = 'default',
+}: {
+  label: string;
+  value: number | string;
+  hint?: string;
+  tone?: 'default' | 'warn' | 'ok';
+}) {
   return (
     <div className={`card p-4 ${tone === 'warn' ? 'ring-2 ring-mango-500' : tone === 'ok' ? 'ring-2 ring-emerald-500' : ''}`}>
       <p className="text-sm font-bold text-jungle-800/70">{label}</p>
@@ -18,11 +28,16 @@ export function Stat({ label, value, hint, tone = 'default' }: { label: string; 
 }
 
 export default function SummaryTab() {
-  const { event } = useEventCtx();
+  const { event, settings } = useEventCtx();
+  const general = settings.access_mode === 'general';
   const [d, setD] = useState<Dashboard | null>(null);
   useEffect(() => {
     let alive = true;
-    const load = () => adminApi.dashboard(event.id).then((x) => alive && setD(x)).catch(() => undefined);
+    const load = () =>
+      adminApi
+        .dashboard(event.id)
+        .then((x) => alive && setD(x))
+        .catch(() => undefined);
     void load();
     const id = window.setInterval(load, 4000);
     return () => {
@@ -32,15 +47,24 @@ export default function SummaryTab() {
   }, [event.id]);
   if (!d) return <Spinner className="py-10 text-jungle-900" />;
 
-  const checklist = [
-    { ok: d.participants > 0, text: `Participantes registrados (${d.participants})` },
-    { ok: d.photos > 0 && d.photos_unassigned === 0, text: `Fotografías cargadas y asociadas (${d.photos}, sin asociar: ${d.photos_unassigned})` },
-    { ok: d.participants_without_family === 0, text: `Todos los participantes con familia (pendientes: ${d.participants_without_family})` },
-    { ok: d.families > 0 && d.families_with_code === d.families, text: `Códigos generados (${d.families_with_code}/${d.families})` },
-    { ok: d.families_activated > 0, text: `Familias conectadas por QR (${d.families_activated})` },
-  ];
+  const checklist = general
+    ? [
+        { ok: d.photos > 0, text: `Fotografías cargadas (${d.photos})` },
+        { ok: true, text: `Ingreso con el código general del evento (${event.code}): no se necesitan códigos por familia` },
+        { ok: d.families_activated > 0, text: `Personas conectadas por QR (${d.families_activated})` },
+      ]
+    : [
+        { ok: d.participants > 0, text: `Participantes registrados (${d.participants})` },
+        { ok: d.photos > 0, text: `Fotografías cargadas (${d.photos}; sin niño asociado: ${d.photos_unassigned}, es opcional)` },
+        { ok: d.participants_without_family === 0, text: `Todos los participantes con familia (pendientes: ${d.participants_without_family})` },
+        { ok: d.families > 0 && d.families_with_code === d.families, text: `Códigos generados (${d.families_with_code}/${d.families})` },
+        { ok: d.families_activated > 0, text: `Familias conectadas por QR (${d.families_activated})` },
+      ];
   const progressPct = d.rounds_total ? Math.round((d.rounds_closed / d.rounds_total) * 100) : 0;
-  const connectivityAlert = d.families_eligible > 0 && d.families_connected < d.families_eligible * 0.8 && ['VOTING', 'COUNTDOWN', 'TRANSITION', 'ROUND_CLOSED'].includes(d.status);
+  const connectivityAlert =
+    d.families_eligible > 0 &&
+    d.families_connected < d.families_eligible * 0.8 &&
+    ['VOTING', 'COUNTDOWN', 'TRANSITION', 'ROUND_CLOSED'].includes(d.status);
 
   return (
     <div className="space-y-6">
@@ -48,15 +72,26 @@ export default function SummaryTab() {
         <div role="alert" className="flex items-start gap-3 rounded-2xl bg-mango-500 p-4 font-semibold text-white">
           <AlertTriangle className="mt-0.5 size-6 shrink-0" />
           <div>
-            {connectivityAlert && <p>Alerta de conectividad: solo {d.families_connected} de {d.families_eligible} familias habilitadas están conectadas. Considere pausar el concurso.</p>}
-            {d.failed_activations_10m > 10 && <p>Se detectaron {d.failed_activations_10m} intentos fallidos de activación en los últimos 10 minutos.</p>}
+            {connectivityAlert && (
+              <p>
+                Alerta de conectividad: solo {d.families_connected} de {d.families_eligible} familias habilitadas están conectadas. Considere pausar
+                el concurso.
+              </p>
+            )}
+            {d.failed_activations_10m > 10 && (
+              <p>Se detectaron {d.failed_activations_10m} intentos fallidos de activación en los últimos 10 minutos.</p>
+            )}
           </div>
         </div>
       )}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <Stat label="Estado del concurso" value={STATUS_LABELS[d.status]} />
         <Stat label="Participantes" value={d.participants} />
-        <Stat label="Fotografías" value={d.photos} hint={d.photos_unassigned ? `${d.photos_unassigned} sin asociar` : 'Todas asociadas'} tone={d.photos_unassigned ? 'warn' : 'default'} />
+        <Stat
+          label="Fotografías"
+          value={d.photos}
+          hint={d.photos_unassigned ? `${d.photos_unassigned} sin niño asociado` : 'Todas con niño asociado'}
+        />
         <Stat label="Familias registradas" value={d.families} />
         <Stat label="Familias habilitadas para votar" value={d.families_eligible} hint="Se confirman al iniciar" />
         <Stat label="Familias activadas" value={d.families_activated} />

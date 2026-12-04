@@ -125,4 +125,41 @@ describe('ingreso con código general del evento', () => {
     const v = await rpc<any>(ANON, 'cast_vote', { p_token: people[0]!.session_token, p_round_id: st.round_id, p_score: 5, p_idempotency_key: randomUUID() });
     expect(v.ok).toBe(true);
   });
+
+  it('las fotos no necesitan un participante asociado', async () => {
+    const f = await createFixture({ participants: 0, settings: { min_participation_pct: 0 } });
+    for (let i = 0; i < 2; i++) {
+      await q(
+        f.admin,
+        `insert into public.photos (event_id, mobile_path, hd_path, thumb_path, sha256, original_mime, width, height, bytes_mobile, bytes_hd)
+         values ($1, gen_random_uuid()::text, gen_random_uuid()::text, gen_random_uuid()::text, encode(sha256(gen_random_uuid()::text::bytea), 'hex'), 'image/jpeg', 800, 600, 1000, 2000)`,
+        [f.eventId],
+      );
+    }
+    await rpc(f.admin, 'admin_open_lobby', { p_event: f.eventId });
+    const a = await join(f.code);
+    const b = await join(f.code);
+    await rpc(f.admin, 'admin_start_contest', { p_event: f.eventId, p_family_ids: null });
+    const seen = new Set<string>();
+    for (let step = 0; step < 12; step++) {
+      const st = await publicState(f.code);
+      if (st.status === 'CALCULATING') break;
+      if (st.status === 'VOTING' && !seen.has(st.round_id)) {
+        seen.add(st.round_id);
+        for (const [p, score] of [[a, 5], [b, seen.size === 1 ? 5 : 2]] as const) {
+          const v = await rpc<any>(ANON, 'cast_vote', { p_token: p.session_token, p_round_id: st.round_id, p_score: score, p_idempotency_key: randomUUID() });
+          expect(v.ok).toBe(true);
+        }
+      }
+      await expirePhase(f);
+    }
+    expect(seen.size).toBe(2);
+    expect((await publicState(f.code)).status).toBe('CALCULATING');
+    const res = await rpc<any>(f.admin, 'admin_calculate_results', { p_event: f.eventId });
+    expect(res.status).toBe('ok');
+    const exp = await rpc<any>(f.admin, 'admin_export_results', { p_event: f.eventId });
+    expect(exp.rows).toHaveLength(2);
+    expect(exp.rows[0].participant_name).toBeNull();
+    expect(exp.rows[0].position).toBe(1);
+  });
 });

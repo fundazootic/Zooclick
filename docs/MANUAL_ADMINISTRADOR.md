@@ -52,7 +52,7 @@ También puede **duplicar** un evento anterior (copia la configuración, no los 
 - Arrastre las imágenes o selecciónelas (JPG, PNG, WEBP, HEIC; hasta 30 MB). Se procesan en su navegador: se corrige la orientación, se eliminan metadatos y ubicación GPS y se generan tres tamaños.
 - Si el nombre del archivo contiene el código interno (`P012.jpg`, `foto-P012.heic`), se asocia automáticamente; si no, asígnelo con el selector.
 - Los archivos idénticos se detectan por huella SHA-256 y no se duplican.
-- Cada niño tiene **una sola foto**. Las fotos sin asociar quedan resaltadas y deben resolverse antes de iniciar.
+- Cada niño tiene **una sola foto**. **Asociar la foto a un niño es opcional**: una foto sin niño se presenta y se premia solo con su código `FOTO-NNN` (sin nombre en la premiación) y nadie queda excluido de calificarla. Asocie las fotos si quiere mostrar el nombre de los ganadores autorizados o, con códigos por familia, impedir que una familia califique la foto de su propio niño.
 - Al iniciar, las fotos se congelan y reciben un código público anónimo `FOTO-001…` en el orden aleatorio de presentación.
 
 ## 5. Códigos de acceso (pestaña *Códigos de acceso*, solo admin)
