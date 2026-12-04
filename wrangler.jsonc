@@ -3,6 +3,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "zooclick",
   "compatibility_date": "2025-09-01",
+  // Publicar en https://zooclick.<cuenta>.workers.dev; sin URL de vista previa por rama.
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist",
     // Rutas de la SPA (/admin, /vote/…, /screen/…) sirven index.html.
