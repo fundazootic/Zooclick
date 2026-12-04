@@ -7,7 +7,7 @@ ZooClick permite que las familias califiquen, desde su celular y en tiempo real,
 
 | Interfaz | Ruta | Uso |
 |---|---|---|
-| Panel de administración | `/admin` | Crear eventos, cargar participantes y fotos, generar códigos, controlar el concurso, ver reportes |
+| Panel de administración | `/admin` | Crear eventos, cargar participantes y fotos, elegir el modo de ingreso (código general del evento o códigos por familia), controlar el concurso, ver reportes |
 | Pantalla gigante (proyector) | `/screen/:codigoEvento` | Sala de espera con QR, fotos, temporizador, desempates y premiación |
 | Votación móvil | `/vote/:codigoEvento` | Activación con código familiar y calificación de 1 a 5 |
 

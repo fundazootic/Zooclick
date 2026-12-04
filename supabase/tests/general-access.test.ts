@@ -1,0 +1,92 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { randomUUID } from 'node:crypto';
+import { ANON, SUPER, createFixture, expirePhase, pool, publicState, q, rpc } from './helpers';
+
+afterAll(async () => {
+  await pool.end();
+});
+
+/** Evento con niños SIN familia (modo código general) y una foto por niño. */
+async function generalEvent(children: number, settings: Record<string, unknown> = {}) {
+  const f = await createFixture({ participants: 0, settings: { min_participation_pct: 0, ...settings } });
+  for (let i = 0; i < children; i++) {
+    const [pa] = await q<{ id: string }>(
+      f.admin,
+      `insert into public.participants (event_id, full_name, internal_code, reveal_name_authorized)
+       values ($1, $2, $3, true) returning id`,
+      [f.eventId, `Niño ${i + 1}`, `G${i + 1}`],
+    );
+    await q(
+      f.admin,
+      `insert into public.photos (event_id, participant_id, mobile_path, hd_path, thumb_path, sha256, original_mime, width, height, bytes_mobile, bytes_hd)
+       values ($1, $2, gen_random_uuid()::text, gen_random_uuid()::text, gen_random_uuid()::text, encode(sha256(gen_random_uuid()::text::bytea), 'hex'), 'image/jpeg', 800, 600, 1000, 2000)`,
+      [f.eventId, pa!.id],
+    );
+  }
+  return f;
+}
+
+const join = (code: string, name: string | null = null) =>
+  rpc<any>(ANON, 'join_event', { p_event_code: code, p_name: name, p_device_label: 'test' });
+
+describe('ingreso con código general del evento', () => {
+  it('es el modo predeterminado y las opciones de ingreso son públicas', async () => {
+    const f = await generalEvent(1);
+    const opts = await rpc<any>(ANON, 'get_join_options', { p_event_code: f.code.toLowerCase() });
+    expect(opts).toMatchObject({ event_code: f.code, access_mode: 'general', ask_voter_name: false, open_join: true, is_demo: false });
+    expect(await rpc(ANON, 'get_join_options', { p_event_code: 'NOEXST' })).toBeNull();
+  });
+
+  it('entra con un toque, sin nombre, y vota en todas las fotografías', async () => {
+    const f = await generalEvent(3);
+    await rpc(f.admin, 'admin_open_lobby', { p_event: f.eventId });
+    const a = await join(f.code);
+    const b = await join(f.code);
+    expect(a.ok && b.ok).toBe(true);
+    expect([a.family_label, b.family_label]).toEqual(['Participante 1', 'Participante 2']);
+
+    // Sin familias predefinidas el concurso inicia igual (los niños no necesitan familia).
+    await rpc(f.admin, 'admin_start_contest', { p_event: f.eventId, p_family_ids: null });
+    await expirePhase(f);
+    const st = await publicState(f.code);
+    expect(st.status).toBe('VOTING');
+    const v = await rpc<any>(ANON, 'cast_vote', { p_token: a.session_token, p_round_id: st.round_id, p_score: 4, p_idempotency_key: randomUUID() });
+    expect(v.ok).toBe(true);
+    const [round] = await q<{ eligible_count: number }>(SUPER, 'select eligible_count from public.rounds where id = $1', [st.round_id]);
+    expect(round!.eligible_count).toBe(2);
+  });
+
+  it('opcionalmente pide el nombre y evita nombres repetidos', async () => {
+    const f = await generalEvent(1, { ask_voter_name: true });
+    expect(await join(f.code)).toEqual({ ok: false, error: 'NAME_REQUIRED' });
+    expect(await join(f.code, ' a ')).toEqual({ ok: false, error: 'NAME_REQUIRED' });
+    const ana = await join(f.code, '  Ana   Pérez ');
+    expect(ana.family_label).toBe('Ana Pérez');
+    const ana2 = await join(f.code, 'Ana Pérez');
+    expect(ana2.family_label).toBe('Ana Pérez (2)');
+    const st = await rpc<any>(ANON, 'get_voter_state', { p_token: ana2.session_token });
+    expect(st.family_label).toBe('Ana Pérez (2)');
+  });
+
+  it('con códigos por familia se exige el código y el modo queda fijo al iniciar', async () => {
+    const f = await createFixture({ participants: 2, activate: 'all', settings: { access_mode: 'family_codes' } });
+    expect(await join(f.code)).toEqual({ ok: false, error: 'FAMILY_CODE_REQUIRED' });
+    await rpc(f.admin, 'admin_open_lobby', { p_event: f.eventId });
+    await rpc(f.admin, 'admin_start_contest', { p_event: f.eventId, p_family_ids: null });
+    await expect(q(f.admin, "update public.event_settings set access_mode = 'general' where event_id = $1", [f.eventId])).rejects.toThrow(
+      /RULES_LOCKED/,
+    );
+    // Pedir el nombre sí puede cambiarse.
+    await q(f.admin, 'update public.event_settings set ask_voter_name = true where event_id = $1', [f.eventId]);
+  });
+
+  it('quien entra con el concurso en curso vota desde la siguiente foto', async () => {
+    const f = await generalEvent(2);
+    await rpc(f.admin, 'admin_open_lobby', { p_event: f.eventId });
+    await join(f.code);
+    await rpc(f.admin, 'admin_start_contest', { p_event: f.eventId, p_family_ids: null });
+    const late = await join(f.code);
+    expect(late.ok).toBe(true);
+    expect((await rpc<any>(ANON, 'get_voter_state', { p_token: late.session_token })).eligible).toBe(true);
+  });
+});

@@ -26,14 +26,26 @@ También puede **duplicar** un evento anterior (copia la configuración, no los 
 - Avance automático, sonidos, música de sala de espera y nivel de animaciones.
 - Logotipo institucional: por defecto se muestra el de la Fundación Zoológica de Cali (incluido en `public/brand/`); puede reemplazarse por evento (PNG/JPG/WEBP, máx. 2 MB).
 - Días de conservación de los datos tras el evento.
+- **Ingreso de participantes** (ver abajo).
+
+### Ingreso de participantes
+
+| Modo | Cómo entran | Cuándo usarlo |
+|---|---|---|
+| **Código general del evento** (predeterminado) | Todos escanean el mismo QR del proyector (o escriben el código del evento en la página de inicio) y pulsan **«¡Entrar a la sala!»**. Cada celular queda como “Participante 1, 2, 3…”. | Es el modo recomendado: no hay tarjetas que imprimir ni repartir. |
+| **Código individual por familia** | Cada familia escribe su código `ZOO-XXXXXX` de un solo uso (pestaña *Códigos de acceso*). | Si se necesita impedir que una familia califique la foto de su propio niño o controlar exactamente quién vota. |
+
+- **Pedir el nombre al ingresar** (solo con código general; **desactivado** por defecto): si se activa, cada persona escribe su nombre (2 a 40 letras) antes de entrar. El nombre aparece en el panel y en los reportes de auditoría, nunca en la pantalla gigante. Puede activarse o desactivarse en cualquier momento, incluso con el concurso en curso.
+- El modo de ingreso queda **bloqueado** al iniciar el concurso.
+- Limitaciones del código general: cualquiera que tenga el QR puede entrar (no lo publique fuera del evento), una misma persona podría entrar desde varios celulares o navegadores, y el sistema no puede saber cuál foto es del propio niño de quien vota. Cada celular sigue votando una sola vez por foto, y quien entra con el concurso en curso vota desde la foto siguiente.
 
 > Al iniciar el concurso, las reglas marcadas con candado quedan **bloqueadas** para garantizar la equidad. El avance automático, los sonidos y la música pueden cambiarse en cualquier momento.
 
 ## 3. Participantes (pestaña *Participantes*, solo admin)
 
 - Agregue niños uno a uno o **importe un CSV** (separado por `;` o `,`) con las columnas `nombre; codigo; familia; autoriza_nombre`. Descargue la plantilla desde la pestaña.
-- `codigo` es el código interno del niño (p. ej. `P012`); `familia` agrupa a los hermanos en una misma familia votante; `autoriza_nombre` (`si`/`no`) indica si el nombre puede mostrarse en la premiación.
-- Cada familia vota **una vez por fotografía** y **nunca puede calificar las fotos de sus propios niños** (esas rondas se le muestran como “Descansa esta ronda”).
+- `codigo` es el código interno del niño (p. ej. `P012`); `familia` agrupa a los hermanos en una misma familia votante (**opcional** con el código general: puede dejarse vacía); `autoriza_nombre` (`si`/`no`) indica si el nombre puede mostrarse en la premiación.
+- Cada celular vota **una vez por fotografía**. Con códigos por familia, además, una familia **nunca puede calificar las fotos de sus propios niños** (esas rondas se le muestran como “Descansa esta ronda”).
 
 ## 4. Fotografías (pestaña *Fotografías*)
 
@@ -45,6 +57,8 @@ También puede **duplicar** un evento anterior (copia la configuración, no los 
 
 ## 5. Códigos de acceso (pestaña *Códigos de acceso*, solo admin)
 
+> Con el **código general del evento** esta sección no se usa: no genere ni imprima tarjetas. La tabla sirve para ver quién se ha conectado.
+
 1. Pulse **Generar códigos faltantes**. Cada familia recibe un código `ZOO-XXXXXX` aleatorio, de un solo uso.
 2. **Los códigos se muestran una única vez** (el sistema solo guarda su huella). Imprima las tarjetas (incluyen QR del evento, código e instrucciones) o descargue el CSV **inmediatamente**.
 3. Si una tarjeta se pierde antes del inicio, use **Regenerar códigos no usados**.
@@ -52,8 +66,8 @@ También puede **duplicar** un evento anterior (copia la configuración, no los 
 
 ## 6. Día del evento: centro de control
 
-1. **Abrir sala de espera**: el proyector muestra el QR y el contador de familias conectadas; las familias activan sus códigos.
-2. Revise la lista de familias votantes (puede excluir las que no asistieron) y pulse **Iniciar concurso (N familias)**. Se congela la lista de votantes, se bloquean las fotos y reglas y se mezcla el orden.
+1. **Abrir sala de espera**: el proyector muestra el QR, el código del evento y el contador de personas conectadas. Con el código general todos entran con un toque; con códigos por familia, las familias activan sus códigos.
+2. Revise la lista de votantes (puede excluir a quien no corresponda) y pulse **Iniciar concurso (N participantes / familias)**. Con el código general, quien llegue después del inicio también entra y vota desde la foto siguiente. Se congela la lista de votantes, se bloquean las fotos y reglas y se mezcla el orden.
 3. Durante cada fotografía verá en vivo: tiempo restante, votos recibidos frente al mínimo requerido y familias conectadas.
    - **Pausar / Reanudar**: el tiempo restante se conserva (al reanudar hay al menos 3 s).
    - **Extender**: disponible solo si la participación está bajo el mínimo y quedan extensiones.
@@ -83,7 +97,7 @@ Pensado para ensayos y para explicar la dinámica a un grupo (por ejemplo, Talen
 5. Con el **piloto automático** las familias simuladas votan solas, poco a poco, en cada foto: el contador de votos sube en pantalla mientras los invitados votan desde sus celulares.
 6. Siga con resultados y premiación como en un evento real. Al terminar, **Reiniciar demostración** permite repetirla (los invitados siguen conectados).
 
-Herramientas adicionales: conectar familias simuladas, simular votos (aleatorios, empate o baja participación) y simular pérdida de conexión en el celular. Estas funciones —incluido el ingreso sin código— **solo funcionan en eventos de demostración**; en un evento real cada familia necesita su código de un solo uso. Nunca use fotos reales en demostraciones.
+Herramientas adicionales: conectar familias simuladas, simular votos (aleatorios, empate o baja participación) y simular pérdida de conexión en el celular. Las herramientas de simulación **solo funcionan en eventos de demostración**. En un evento real se entra igual de fácil con el código general (o con el código de cada familia, si se eligió ese modo). Nunca use fotos reales en demostraciones.
 
 ## 9. Después del evento
 

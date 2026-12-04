@@ -39,10 +39,11 @@ async function seedDemoWithPhotos(participants: number) {
 }
 
 describe('invitados de demostración', () => {
-  it('se rechaza en eventos reales', async () => {
+  it('se rechaza en eventos reales con códigos por familia', async () => {
     const f = await createFixture({ participants: 2 });
+    await q(f.admin, "update public.event_settings set access_mode = 'family_codes' where event_id = $1", [f.eventId]);
     const res = await rpc<any>(ANON, 'join_demo_guest', { p_event_code: f.code, p_device_label: 'test' });
-    expect(res).toEqual({ ok: false, error: 'DEMO_ONLY' });
+    expect(res).toEqual({ ok: false, error: 'FAMILY_CODE_REQUIRED' });
     const fams = await q(SUPER, "select 1 from public.families where event_id = $1 and label like 'Invitado %'", [f.eventId]);
     expect(fams).toHaveLength(0);
   });

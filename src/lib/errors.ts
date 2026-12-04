@@ -39,6 +39,8 @@ const MESSAGES: Record<string, string> = {
   CONFIRMATION_MISMATCH: 'El código de confirmación no coincide.',
   EVENT_IN_PROGRESS: 'No se puede eliminar un evento en curso.',
   EVENT_ARCHIVED: 'El evento está archivado.',
+  NAME_REQUIRED: 'Escribe tu nombre (entre 2 y 40 letras) para entrar.',
+  FAMILY_CODE_REQUIRED: 'Este evento requiere el código de tu familia (ZOO-XXXXXX).',
   DEMO_ONLY: 'Esta función solo está disponible en eventos de demostración.',
   PHOTO_LIMIT_REACHED: 'Se alcanzó el límite de fotografías del evento.',
   PUBLIC_CODE_ASSIGNED_BY_SYSTEM: 'Los identificadores anónimos los asigna el sistema.',

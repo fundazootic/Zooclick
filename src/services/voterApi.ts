@@ -10,6 +10,17 @@ export interface ActivationResult {
   event_code: string;
 }
 
+/** Opciones públicas de ingreso del evento (migración 0007). */
+export interface JoinOptions {
+  event_code: string;
+  name: string;
+  is_demo: boolean;
+  status: string;
+  access_mode: 'general' | 'family_codes';
+  ask_voter_name: boolean;
+  open_join: boolean;
+}
+
 export interface VoteResult {
   ok: true;
   score: number;
@@ -56,7 +67,11 @@ export const voterApi = {
       p_access_code: accessCode,
       p_device_label: deviceLabel.slice(0, 120),
     }),
-  /** Solo en eventos de demostración: entrar sin código familiar. */
+  joinOptions: (eventCode: string) => callRpc<JoinOptions | null>('get_join_options', { p_event_code: eventCode }),
+  /** Ingreso con el código general del evento (o en demostraciones). */
+  join: (eventCode: string, name: string | null, deviceLabel: string) =>
+    callRpc<ActivationResult | Fail>('join_event', { p_event_code: eventCode, p_name: name, p_device_label: deviceLabel.slice(0, 120) }),
+  /** Compatibilidad: entrar sin código en demostraciones (servidor sin migración 0007). */
   joinDemo: (eventCode: string, deviceLabel: string) =>
     callRpc<ActivationResult | Fail>('join_demo_guest', { p_event_code: eventCode, p_device_label: deviceLabel.slice(0, 120) }),
   state: (token: string) => callRpc<VoterState | Fail>('get_voter_state', { p_token: token }),

@@ -129,6 +129,10 @@ export interface EventSettingsRow {
   music_enabled: boolean;
   animations_level: 'full' | 'reduced';
   data_retention_days: number;
+  /** Migración 0007: 'general' = un solo código/QR para todos; 'family_codes' = código por familia. */
+  access_mode?: 'general' | 'family_codes';
+  /** Migración 0007: pedir el nombre al ingresar. */
+  ask_voter_name?: boolean;
 }
 
 export interface FamilyRow {

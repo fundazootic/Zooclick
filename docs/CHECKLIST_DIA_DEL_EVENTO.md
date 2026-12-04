@@ -12,9 +12,9 @@
 
 - [ ] Evento real creado y configurado; logotipo cargado.
 - [ ] Participantes importados y revisados (familias correctas, autorizaciones de nombre).
-- [ ] Todas las fotos cargadas y asociadas (ninguna “sin asociar”, ninguna con “participante sin familia”).
-- [ ] Códigos generados, **tarjetas impresas** y CSV guardado en un lugar seguro (los códigos no se pueden volver a mostrar).
-- [ ] Tarjetas ordenadas por familia para la entrega.
+- [ ] Todas las fotos cargadas y asociadas (ninguna “sin asociar”).
+- [ ] En *Configuración → Ingreso de participantes*: modo elegido (código general recomendado) y decidido si se pide el nombre.
+- [ ] Solo con códigos por familia: ninguna foto con “participante sin familia”, códigos generados, **tarjetas impresas**, CSV guardado en un lugar seguro y tarjetas ordenadas por familia.
 
 ## Montaje en sitio (2 h antes)
 
