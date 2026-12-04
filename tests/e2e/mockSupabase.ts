@@ -56,7 +56,7 @@ export async function mockSupabase(page: Page, initial: Partial<MockServer> = {}
       awards_replay: 0,
       awards:
         srv.status === 'AWARDS' || srv.status === 'FINISHED'
-          ? [3, 2, 1].slice(0, srv.awardsStep).map((place) => ({
+          ? [4, 3, 2, 1].slice(0, srv.awardsStep).map((place) => ({
               place,
               public_code: `FOTO-00${place}`,
               photo_mobile_path: `e/${place}/m.webp`,

@@ -47,7 +47,9 @@ export default function ResultsTab() {
         <ShieldCheck className="size-8 text-emerald-600" />
         <div className="flex-1">
           <h2 className="text-xl font-bold">Reportes</h2>
-          <p className="text-sm">Archivos CSV compatibles con Microsoft Excel (separador ";", UTF-8). Los reportes completos son de uso administrativo exclusivo.</p>
+          <p className="text-sm">
+            Archivos CSV compatibles con Microsoft Excel (separador ";", UTF-8). Los reportes completos son de uso administrativo exclusivo.
+          </p>
         </div>
         <Button variant="secondary" icon={<FileSpreadsheet className="size-4" />} onClick={() => void audit()}>
           Reporte de auditoría
@@ -66,14 +68,20 @@ export default function ResultsTab() {
                   publicSummaryCsv(
                     event.name,
                     data.rows
-                      .filter((r) => r.position <= 3 && r.valid_votes > 0)
-                      .map((r) => ({ place: r.position, public_code: r.public_code, name: (r.participant_id && authorized.get(r.participant_id)) || null, average_display: r.average_display ?? '', valid_votes: r.valid_votes })),
+                      .filter((r) => r.position <= 4 && r.valid_votes > 0)
+                      .map((r) => ({
+                        place: r.position,
+                        public_code: r.public_code,
+                        name: (r.participant_id && authorized.get(r.participant_id)) || null,
+                        average_display: r.average_display ?? '',
+                        valid_votes: r.valid_votes,
+                      })),
                     settings,
                   ),
                 )
               }
             >
-              Resumen público (TOP 3)
+              Resumen público (TOP 4)
             </Button>
           </>
         )}
@@ -89,7 +97,8 @@ export default function ResultsTab() {
         data && (
           <div className="card overflow-x-auto">
             <p className="p-4 text-xs text-jungle-800/70">
-              Versión cerrada {data.version} · {new Date(data.locked_at).toLocaleString('es-CO')} · SHA-256 <span className="font-mono">{data.sha256.slice(0, 16)}…</span>
+              Versión cerrada {data.version} · {new Date(data.locked_at).toLocaleString('es-CO')} · SHA-256{' '}
+              <span className="font-mono">{data.sha256.slice(0, 16)}…</span>
             </p>
             <table className="w-full text-left text-sm">
               <thead className="bg-cream-200 text-xs uppercase">
@@ -106,7 +115,7 @@ export default function ResultsTab() {
               </thead>
               <tbody>
                 {data.rows.map((r) => (
-                  <tr key={r.photo_id} className={`border-t ${r.position <= 3 && r.valid_votes > 0 ? 'bg-tropical-300/30 font-semibold' : ''}`}>
+                  <tr key={r.photo_id} className={`border-t ${r.position <= 4 && r.valid_votes > 0 ? 'bg-tropical-300/30 font-semibold' : ''}`}>
                     <td className="p-2">{r.position}</td>
                     <td className="p-2 font-mono">{r.public_code}</td>
                     <td className="p-2">{r.participant_name}</td>

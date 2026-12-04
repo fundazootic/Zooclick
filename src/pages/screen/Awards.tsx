@@ -8,7 +8,7 @@ import { Paw } from '@/components/brand/JungleBackground';
 import { serverNow } from '@/hooks/useServerClock';
 import type { AwardEntry, PublicState } from '@/types/domain';
 
-const PLACE_TEXT = { 1: 'PRIMER LUGAR', 2: 'SEGUNDO LUGAR', 3: 'TERCER LUGAR' } as const;
+const PLACE_TEXT = { 1: 'PRIMER LUGAR', 2: 'SEGUNDO LUGAR', 3: 'TERCER LUGAR', 4: 'CUARTO LUGAR' } as const;
 
 /** Fase de preparación: procesamiento animado con siluetas, huellas y partículas. */
 export function DiscoveringScene({ sound }: { sound: boolean }) {
@@ -43,7 +43,11 @@ export function DiscoveringScene({ sound }: { sound: boolean }) {
       </motion.h1>
       <div className="flex gap-6">
         {[...Array(7)].map((_, i) => (
-          <motion.span key={i} animate={reduce ? undefined : { opacity: [0.15, 1, 0.15], y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 1.4, delay: i * 0.18 }}>
+          <motion.span
+            key={i}
+            animate={reduce ? undefined : { opacity: [0.15, 1, 0.15], y: [0, -8, 0] }}
+            transition={{ repeat: Infinity, duration: 1.4, delay: i * 0.18 }}
+          >
             <Paw className="size-14 text-emerald-400" />
           </motion.span>
         ))}
@@ -132,7 +136,12 @@ function Reveal({ award, sound }: { award: AwardEntry; sound: boolean }) {
       )}
       <div className="relative">
         {isGold && (
-          <motion.div className="absolute -top-28 left-1/2 z-10 -translate-x-1/2" initial={{ y: -200 }} animate={{ y: 0 }} transition={{ delay: 0.6, type: 'spring' }}>
+          <motion.div
+            className="absolute -top-28 left-1/2 z-10 -translate-x-1/2"
+            initial={{ y: -200 }}
+            animate={{ y: 0 }}
+            transition={{ delay: 0.6, type: 'spring' }}
+          >
             <Crown className="size-48" />
           </motion.div>
         )}
@@ -207,11 +216,19 @@ export function Podium({ awards, replay }: { awards: AwardEntry[]; replay: numbe
     const id = window.setTimeout(() => burst('big'), 900);
     return () => window.clearTimeout(id);
   }, [replay]);
-  const cols: { place: 1 | 2 | 3; height: number; delay: number }[] = [
+  // TOP 4: el podio sube hacia el centro (4º · 2º · 1º · 3º).
+  const cols: { place: 1 | 2 | 3 | 4; height: number; delay: number }[] = [
+    { place: 4, height: 130, delay: 0 },
     { place: 2, height: 260, delay: 0.4 },
     { place: 1, height: 360, delay: 0.9 },
-    { place: 3, height: 190, delay: 0.1 },
+    { place: 3, height: 190, delay: 0.2 },
   ];
+  const PEDESTAL = {
+    1: 'linear-gradient(#facc15, #eab308)',
+    2: 'linear-gradient(#f3f4f6, #9ca3af)',
+    3: 'linear-gradient(#fbbf24, #b45309)',
+    4: 'linear-gradient(#6ee7b7, #047857)',
+  } as const;
   return (
     <div key={replay} className="flex h-full flex-col items-center justify-end pb-0">
       <motion.div initial={{ opacity: 0, y: -40 }} animate={{ opacity: 1, y: 0 }} className="mb-6 text-center">
@@ -219,13 +236,13 @@ export function Podium({ awards, replay }: { awards: AwardEntry[]; replay: numbe
         <p className="mt-2 font-display text-3xl text-cream-100">Gracias por capturar la diversión.</p>
         <p className="mt-1 font-display text-4xl font-bold text-tropical-300">¡Nuestro Trabajo es Pasión por la Vida!</p>
       </motion.div>
-      <div className="flex items-end gap-8" style={{ perspective: 1200 }}>
+      <div className="flex items-end gap-6" style={{ perspective: 1200 }}>
         {cols.map(({ place, height, delay }) => {
           const a = byPlace.get(place);
           return (
             <motion.div
               key={place}
-              className="flex w-[520px] flex-col items-center"
+              className="flex w-[440px] flex-col items-center"
               initial={reduce ? { opacity: 0 } : { opacity: 0, y: 300 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay, type: 'spring', stiffness: 80, damping: 14 }}
@@ -236,12 +253,12 @@ export function Podium({ awards, replay }: { awards: AwardEntry[]; replay: numbe
                   <PhotoFrame
                     path={a.photo_hd_path}
                     alt={`Fotografía ganadora ${a.public_code}`}
-                    className={`${place === 1 ? 'h-[330px] w-[460px] border-tropical-400' : 'h-[290px] w-[400px]'} !border-[6px]`}
+                    className={`${place === 1 ? 'h-[310px] w-[430px] border-tropical-400' : 'h-[260px] w-[370px]'} !border-[6px]`}
                   />
                   <div className="mt-3 flex items-center gap-3">
                     <Medal place={place} className="size-20" />
                     <div className="text-left">
-                      <p className="max-w-[360px] truncate font-display text-3xl font-bold">{a.name ?? a.public_code}</p>
+                      <p className="max-w-[300px] truncate font-display text-3xl font-bold">{a.name ?? a.public_code}</p>
                       <p className="text-xl font-semibold">
                         {a.average_display} / 5 · {a.valid_votes} votos
                       </p>
@@ -249,14 +266,13 @@ export function Podium({ awards, replay }: { awards: AwardEntry[]; replay: numbe
                   </div>
                 </>
               ) : (
-                <div className="h-[330px]" />
+                <div className="h-[310px]" />
               )}
               <div
                 className="mt-4 flex w-full items-start justify-center rounded-t-3xl border-t-8 border-white/30 pt-4 font-display text-8xl font-bold text-jungle-950"
                 style={{
                   height,
-                  background:
-                    place === 1 ? 'linear-gradient(#facc15, #eab308)' : place === 2 ? 'linear-gradient(#f3f4f6, #9ca3af)' : 'linear-gradient(#fbbf24, #b45309)',
+                  background: PEDESTAL[place],
                   transform: 'rotateX(8deg)',
                   boxShadow: 'inset 0 -20px 40px rgba(0,0,0,0.25), 0 -6px 30px rgba(0,0,0,0.3)',
                 }}
@@ -271,24 +287,24 @@ export function Podium({ awards, replay }: { awards: AwardEntry[]; replay: numbe
   );
 }
 
-/** Ceremonia del TOP 3 controlada manualmente por el administrador. */
+/** Ceremonia del TOP 4 controlada manualmente: paso 1 = 4º, 2 = 3º, 3 = 2º, 4 = 1º, 5 = podio. */
 export function AwardsScene({ state, sound }: { state: PublicState; sound: boolean }) {
   const step = state.awards_step;
   const byPlace = new Map(state.awards.map((a) => [a.place, a]));
   const [goldRevealed, setGoldRevealed] = useState(false);
   useEffect(() => {
-    if (step !== 3) setGoldRevealed(false);
+    if (step !== 4) setGoldRevealed(false);
   }, [step]);
 
-  if (state.status === 'FINISHED' || step >= 4) return <Podium awards={state.awards} replay={state.awards_replay} />;
+  if (state.status === 'FINISHED' || step >= 5) return <Podium awards={state.awards} replay={state.awards_replay} />;
   if (step === 0) return <DiscoveringScene sound={sound} />;
-  if (step === 3) {
+  if (step === 4) {
     const gold = byPlace.get(1);
     const fresh = state.phase_started_at ? serverNow() - new Date(state.phase_started_at).getTime() < 5000 : false;
     if (!goldRevealed && fresh) return <DramaticCountdown startedAt={state.phase_started_at} onDone={() => setGoldRevealed(true)} sound={sound} />;
     return gold ? <Reveal award={gold} sound={sound} /> : <DiscoveringScene sound={false} />;
   }
-  const place = step === 1 ? 3 : 2;
-  const a = byPlace.get(place as 2 | 3);
+  const place = (5 - step) as 2 | 3 | 4;
+  const a = byPlace.get(place);
   return a ? <Reveal award={a} sound={sound} /> : <DiscoveringScene sound={false} />;
 }

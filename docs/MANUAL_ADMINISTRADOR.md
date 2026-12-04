@@ -74,8 +74,8 @@ También puede **duplicar** un evento anterior (copia la configuración, no los 
    - **Cerrar votación**: cierre anticipado, solo si todas las familias habilitadas ya votaron.
    - **Avanzar ahora / Marcar pendiente y avanzar**: cuando una ronda no alcanzó el mínimo.
    - **Repetir ronda**: para rondas pendientes, según la regla configurada.
-4. Al terminar, pulse **Calcular resultados**. Si hay empate que afecta el TOP 3, pulse **Iniciar ronda de desempate**; si persiste, el sistema realiza el **sorteo auditable** y el proyector muestra la ruleta.
-5. **Iniciar ceremonia de premiación** y revele manualmente: **tercer lugar → segundo lugar → primer lugar** (con cuenta regresiva dramática de 5 s) → **podio final**. Puede **volver a presentar el podio**. Los nombres solo aparecen si hay autorización.
+4. Al terminar, pulse **Calcular resultados**. Si hay empate que afecta el TOP 4, pulse **Iniciar ronda de desempate**; si persiste, el sistema realiza el **sorteo auditable** y el proyector muestra la ruleta.
+5. **Iniciar ceremonia de premiación** y revele manualmente: **cuarto lugar → tercer lugar → segundo lugar → primer lugar** (con cuenta regresiva dramática de 5 s) → **podio final** con los 4 ganadores. Puede **volver a presentar el podio**. Los nombres solo aparecen si hay autorización.
 6. **Finalizar concurso**.
 
 ## 7. Resultados y reportes (solo admin)
@@ -84,7 +84,7 @@ En **Resultados y reportes**: ranking completo con criterio de desempate aplicad
 
 - Resultados completos.
 - Auditoría de votos (seudónimos, sin nombres) y de acciones administrativas.
-- Resumen público del TOP 3 (solo nombres autorizados).
+- Resumen público del TOP 4 (solo nombres autorizados).
 
 ## 8. Modo demostración
 

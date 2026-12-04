@@ -371,7 +371,7 @@ function Message({ emoji, title, text, icon, compact }: { emoji: string; title: 
 function useVisibleAwards(state: PublicState) {
   const [, force] = useState(0);
   const started = state.phase_started_at ? new Date(state.phase_started_at).getTime() : 0;
-  const hideGold = state.awards_step === 3 && serverNow() - started < 5000;
+  const hideGold = state.awards_step === 4 && serverNow() - started < 5000;
   useEffect(() => {
     if (!hideGold) return;
     const id = window.setTimeout(() => force((x) => x + 1), Math.max(0, 5000 - (serverNow() - started)) + 50);
@@ -381,7 +381,7 @@ function useVisibleAwards(state: PublicState) {
 }
 
 function AwardsMobile({ state }: { state: PublicState }) {
-  const medal = { 1: '🥇', 2: '🥈', 3: '🥉' } as const;
+  const medal = { 1: '🥇', 2: '🥈', 3: '🥉', 4: '🏅' } as const;
   const awards = useVisibleAwards(state);
   return (
     <div className="flex flex-1 flex-col items-center gap-4 text-center">

@@ -3,7 +3,7 @@
 > **Una aventura, una foto, muchas risas.**
 > Plataforma de concurso fotográfico en vivo de la **Fundación Zoológica de Cali**.
 
-ZooClick permite que las familias califiquen, desde su celular y en tiempo real, las fotografías más divertidas tomadas por los niños durante la visita al zoológico. Las fotos son anónimas, se proyectan en una pantalla gigante y, al final, una ceremonia revela el TOP 3.
+ZooClick permite que las familias califiquen, desde su celular y en tiempo real, las fotografías más divertidas tomadas por los niños durante la visita al zoológico. Las fotos son anónimas, se proyectan en una pantalla gigante y, al final, una ceremonia revela el TOP 4.
 
 | Interfaz | Ruta | Uso |
 |---|---|---|
@@ -67,7 +67,7 @@ Sin variables configuradas la app muestra una pantalla de “Configuración pend
 ## Pruebas
 
 - **Unitarias** (`src/**/*.test.ts`): motor de clasificación exacto (BigInt, multiplicación cruzada), CSV (incluida protección contra inyección de fórmulas), validación de imágenes por *magic bytes*, procesamiento de imágenes, reloj del servidor, códigos.
-- **Base de datos** (`supabase/tests`): RLS y permisos por rol (anon, operador, admin), códigos de un solo uso, límites de intentos, voto duplicado, voto a la propia foto, votos fuera de tiempo, idempotencia, cambio de voto, pausa/reanudación, extensiones, rondas pendientes y repetición, cálculo exacto y paridad con el motor TypeScript, desempate por % de 5 y % de 4, ronda especial de desempate, sorteo auditable, ceremonia TOP 3, modo demostración, exportaciones y eliminación segura.
+- **Base de datos** (`supabase/tests`): RLS y permisos por rol (anon, operador, admin), códigos de un solo uso, límites de intentos, voto duplicado, voto a la propia foto, votos fuera de tiempo, idempotencia, cambio de voto, pausa/reanudación, extensiones, rondas pendientes y repetición, cálculo exacto y paridad con el motor TypeScript, desempate por % de 5 y % de 4, ronda especial de desempate, sorteo auditable, ceremonia TOP 4, modo demostración, exportaciones y eliminación segura.
 - **Carga**: 100 familias simultáneas × 12 rondas contra PostgreSQL real con el esquema completo (verifica ausencia de votos perdidos, duplicados o tardíos y consistencia de la auditoría).
 - **E2E**: inicio, página 404, activación con código inválido y válido, sala de espera, voto y cambio de voto en el celular, sala de espera del proyector con QR y ceremonia (en perfil celular y escritorio 1920×1080).
 

@@ -5,7 +5,7 @@
  *  1. Mayor promedio exacto (suma / votos válidos), sin redondear.
  *  2. Mayor porcentaje de votos de 5 puntos.
  *  3. Mayor porcentaje de votos de 4 puntos.
- *  4. Ronda especial de desempate (solo si el empate afecta el TOP 3).
+ *  4. Ronda especial de desempate (solo si el empate afecta el TOP 4 premiado).
  *  5. Sorteo auditable registrado en el servidor.
  *
  * Todas las comparaciones de fracciones se realizan con multiplicación cruzada
@@ -29,14 +29,7 @@ export interface TiebreakInput {
   draws: readonly { photos: readonly string[]; order: readonly string[] }[];
 }
 
-export type Criterion =
-  | 'promedio'
-  | 'porcentaje_5'
-  | 'porcentaje_4'
-  | 'ronda_desempate'
-  | 'sorteo'
-  | 'empate'
-  | 'sin_votos';
+export type Criterion = 'promedio' | 'porcentaje_5' | 'porcentaje_4' | 'ronda_desempate' | 'sorteo' | 'empate' | 'sin_votos';
 
 export interface RankedPhoto {
   photoId: string;
@@ -133,9 +126,7 @@ function compareWork(a: Work, b: Work, useTb: boolean, useDraw: boolean): { cmp:
 
 /** Agrupa elementos ordenados en grupos de empate y calcula la posición tipo "rank()". */
 function groupTies(items: Work[], useTb: boolean, useDraw: boolean): { position: number; members: Work[] }[] {
-  const sorted = [...items].sort(
-    (a, b) => -compareWork(a, b, useTb, useDraw).cmp || a.tally.publicCode.localeCompare(b.tally.publicCode),
-  );
+  const sorted = [...items].sort((a, b) => -compareWork(a, b, useTb, useDraw).cmp || a.tally.publicCode.localeCompare(b.tally.publicCode));
   const groups: { position: number; members: Work[] }[] = [];
   sorted.forEach((w, i) => {
     const last = groups[groups.length - 1];
@@ -148,6 +139,9 @@ function groupTies(items: Work[], useTb: boolean, useDraw: boolean): { position:
   return groups;
 }
 
+/** Puestos premiados: los empates que los afectan se resuelven con desempate y sorteo. */
+export const PRIZED_PLACES = 4;
+
 export function rankPhotos(photos: readonly PhotoTally[], tiebreaks: readonly TiebreakInput[] = []): RankingResult {
   const work: Work[] = photos.map((t) => ({ tally: t, main: statsOf(t.counts), tb: null, drawPos: null }));
 
@@ -157,7 +151,7 @@ export function rankPhotos(photos: readonly PhotoTally[], tiebreaks: readonly Ti
   const tbByKey = new Map(tiebreaks.map((tb) => [sortedKey(tb.photoIds), tb]));
   const tbOf = new Map<string, TiebreakInput>();
   for (const g of g1) {
-    if (g.position > 3 || g.members.length < 2 || g.members[0]!.main.n === 0n) continue;
+    if (g.position > PRIZED_PLACES || g.members.length < 2 || g.members[0]!.main.n === 0n) continue;
     const ids = g.members.map((m) => m.tally.photoId);
     const tb = tbByKey.get(sortedKey(ids));
     if (!tb) {
@@ -176,7 +170,7 @@ export function rankPhotos(photos: readonly PhotoTally[], tiebreaks: readonly Ti
   const g2 = groupTies(work, true, false);
   const drawsNeeded: string[][] = [];
   for (const g of g2) {
-    if (g.position > 3 || g.members.length < 2 || g.members[0]!.main.n === 0n) continue;
+    if (g.position > PRIZED_PLACES || g.members.length < 2 || g.members[0]!.main.n === 0n) continue;
     const ids = g.members.map((m) => m.tally.photoId);
     const tb = tbOf.get(ids[0]!);
     const draw = tb?.draws.find((d) => sortedKey(d.photos) === sortedKey(ids));

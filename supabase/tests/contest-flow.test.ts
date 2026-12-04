@@ -101,11 +101,7 @@ describe('votación', () => {
     expect(ownerState.block_reason).toBe('own_photo');
 
     // Una ronda distinta a la vigente
-    const [future] = await q<{ id: string }>(
-      SUPER,
-      "select id from public.rounds where event_id = $1 and status = 'scheduled' limit 1",
-      [f.eventId],
-    );
+    const [future] = await q<{ id: string }>(SUPER, "select id from public.rounds where event_id = $1 and status = 'scheduled' limit 1", [f.eventId]);
     const res = await rpc<any>(ANON, 'cast_vote', {
       p_token: f.families[other]!.token,
       p_round_id: future!.id,
@@ -200,9 +196,7 @@ describe('votación', () => {
     await expect(
       q(f.admin, "insert into public.participants (event_id, full_name, internal_code) values ($1, 'X', 'NEW1')", [f.eventId]),
     ).rejects.toThrow(/PARTICIPANTS_LOCKED/);
-    await expect(q(f.admin, 'update public.event_settings set vote_seconds = 60 where event_id = $1', [f.eventId])).rejects.toThrow(
-      /RULES_LOCKED/,
-    );
+    await expect(q(f.admin, 'update public.event_settings set vote_seconds = 60 where event_id = $1', [f.eventId])).rejects.toThrow(/RULES_LOCKED/);
     // El consentimiento de nombre sí puede cambiarse.
     await q(f.admin, 'update public.participants set reveal_name_authorized = false where id = $1', [f.participants[0]!.id]);
     // El orden aleatorio queda registrado para auditoría.
@@ -277,18 +271,14 @@ describe('clasificación en el servidor', () => {
          where ph.event_id = $1 group by ph.id, ph.public_code`,
         [f.eventId],
       );
-      const ts = rankPhotos(
-        tallies.map((t) => ({ photoId: t.id, publicCode: t.public_code, counts: t.c as unknown as ScoreCounts })),
-      );
+      const ts = rankPhotos(tallies.map((t) => ({ photoId: t.id, publicCode: t.public_code, counts: t.c as unknown as ScoreCounts })));
       if (sqlRes.status === 'tiebreak_required') {
         expect(ts.status).toBe('tiebreak_required');
         continue;
       }
       expect(ts.status).toBe('ok');
       if (ts.status !== 'ok') continue;
-      const [fr] = await q<{ rankings: any[] }>(SUPER, 'select rankings from public.final_results where event_id = $1 and is_final', [
-        f.eventId,
-      ]);
+      const [fr] = await q<{ rankings: any[] }>(SUPER, 'select rankings from public.final_results where event_id = $1 and is_final', [f.eventId]);
       expect(fr!.rankings.map((r) => [r.public_code, r.position, r.criterion, r.average_display, r.valid_votes])).toEqual(
         ts.rows.map((r) => [r.publicCode, r.position, r.criterion, r.averageDisplay, r.validVotes]),
       );
@@ -302,16 +292,31 @@ describe('clasificación en el servidor', () => {
     expect(end.status).toBe('CALCULATING');
     const res = await rpc<any>(f.admin, 'admin_calculate_results', { p_event: f.eventId });
     expect(res.status).toBe('ok');
-    const [fr] = await q<{ top3: any[]; rankings: any[] }>(SUPER, 'select top3, rankings from public.final_results where event_id = $1', [
-      f.eventId,
-    ]);
+    const [fr] = await q<{ top3: any[]; rankings: any[] }>(SUPER, 'select top3, rankings from public.final_results where event_id = $1', [f.eventId]);
     expect(fr!.top3).toEqual([]);
     expect(fr!.rankings.every((r) => r.average_display === null && r.criterion === 'sin_votos')).toBe(true);
   });
 });
 
 describe('desempate, sorteo y premiación', () => {
-  it('ejecuta la ronda especial, el sorteo auditable y la ceremonia TOP 3', async () => {
+  it('un empate por el 4º lugar (premiado) exige ronda de desempate', async () => {
+    // 6 fotos: tres con promedios distintos y tres empatadas justo en el 4º puesto.
+    const f = await createFixture({ participants: 6, activate: 'all' });
+    await startContest(f);
+    const order = await q<{ photo_id: string }>(SUPER, "select photo_id from public.rounds where event_id = $1 and kind = 'main' order by seq", [
+      f.eventId,
+    ]);
+    const score = new Map(order.map((r, i) => [r.photo_id, [5, 4, 3, 2, 2, 2][i]!]));
+    const end = await runAllRounds(f, (photoId) => score.get(photoId)!);
+    expect(end.status).toBe('CALCULATING');
+    const calc = await rpc<any>(f.admin, 'admin_calculate_results', { p_event: f.eventId });
+    expect(calc.status).toBe('tiebreak_required');
+    const [tb] = await q<any>(SUPER, 'select photo_ids, positions_affected from public.tiebreak_rounds where event_id = $1', [f.eventId]);
+    expect(tb.photo_ids).toHaveLength(3);
+    expect(tb.positions_affected).toEqual([4]);
+  });
+
+  it('ejecuta la ronda especial, el sorteo auditable y la ceremonia TOP 4', async () => {
     // 6 niños, 6 familias. Forzamos que las 3 primeras fotos presentadas empaten con 5.0.
     const f = await createFixture({ participants: 6, activate: 'all' });
     await startContest(f);
@@ -321,7 +326,9 @@ describe('desempate, sorteo y premiación', () => {
       [f.eventId],
     );
     const top = new Set(roundsOrder.slice(0, 3).map((r) => r.photo_id));
-    const end = await runAllRounds(f, (photoId, i) => (top.has(photoId) ? 5 : 1 + (i % 3)));
+    // El resto con promedios distintos (4, 3, 2): el 4º lugar queda definido sin empate.
+    const rest = new Map(roundsOrder.slice(3).map((r, k) => [r.photo_id, 4 - k]));
+    const end = await runAllRounds(f, (photoId) => (top.has(photoId) ? 5 : rest.get(photoId)!));
     expect(end.status).toBe('CALCULATING');
 
     const calc1 = await rpc<any>(f.admin, 'admin_calculate_results', { p_event: f.eventId });
@@ -359,8 +366,9 @@ describe('desempate, sorteo y premiación', () => {
     const [tbAfter] = await q<any>(SUPER, 'select draw_results from public.tiebreak_rounds where event_id = $1', [f.eventId]);
     expect(tbAfter.draw_results).toHaveLength(1);
     const [fr] = await q<any>(SUPER, 'select * from public.final_results where event_id = $1 and is_final', [f.eventId]);
-    expect(fr.top3.map((t: any) => t.place)).toEqual([1, 2, 3]);
-    expect(fr.top3.every((t: any) => t.criterion === 'sorteo')).toBe(true);
+    expect(fr.top3.map((t: any) => t.place)).toEqual([1, 2, 3, 4]);
+    expect(fr.top3.slice(0, 3).every((t: any) => t.criterion === 'sorteo')).toBe(true);
+    expect(top.has(fr.top3[3].photo_id)).toBe(false);
     // Los votos originales no se modificaron.
     const mainVotesAfter = await q(SUPER, 'select count(*)::int as c from public.votes where event_id = $1', [f.eventId]);
     expect(mainVotesAfter).toEqual(mainVotesBefore);
@@ -379,11 +387,17 @@ describe('desempate, sorteo y premiación', () => {
     expect((await publicState(f.code)).awards).toEqual([]);
     await rpc(f.admin, 'admin_awards_next', { p_event: f.eventId });
     let a = (await publicState(f.code)).awards;
-    expect(a.map((x: any) => x.place)).toEqual([3]);
+    expect(a.map((x: any) => x.place)).toEqual([4]);
+    await rpc(f.admin, 'admin_awards_next', { p_event: f.eventId });
+    a = (await publicState(f.code)).awards;
+    expect(a.map((x: any) => x.place)).toEqual([4, 3]);
+    // El podio final no puede repetirse ni cerrarse antes de revelar el 1º lugar.
+    await expect(rpc(f.admin, 'admin_finish', { p_event: f.eventId })).rejects.toThrow(/INVALID_STATE/);
     await rpc(f.admin, 'admin_awards_next', { p_event: f.eventId });
     await rpc(f.admin, 'admin_awards_next', { p_event: f.eventId });
     a = (await publicState(f.code)).awards;
-    expect(a.map((x: any) => x.place)).toEqual([3, 2, 1]);
+    expect(a.map((x: any) => x.place)).toEqual([4, 3, 2, 1]);
+    expect((await publicState(f.code)).awards_step).toBe(4);
     // Nombres solo con autorización
     for (const w of a) {
       const ph = f.photos.find((p) => p.id === fr.top3.find((t: any) => t.place === w.place).photo_id)!;
@@ -394,7 +408,8 @@ describe('desempate, sorteo y premiación', () => {
     // La foto ganadora revelada es visible públicamente.
     expect(await rpc<boolean>(ANON, 'photo_object_viewable', { p_name: a[0].photo_hd_path })).toBe(true);
     await rpc(f.admin, 'admin_awards_next', { p_event: f.eventId });
-    expect((await publicState(f.code)).awards_step).toBe(4);
+    expect((await publicState(f.code)).awards_step).toBe(5);
+    await expect(rpc(f.admin, 'admin_awards_next', { p_event: f.eventId })).rejects.toThrow(/INVALID_STATE/);
     await rpc(f.admin, 'admin_awards_replay', { p_event: f.eventId });
     expect((await publicState(f.code)).awards_replay).toBe(1);
     await rpc(f.admin, 'admin_finish', { p_event: f.eventId });

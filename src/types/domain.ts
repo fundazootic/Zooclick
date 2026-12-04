@@ -14,7 +14,7 @@ export type EventStatus =
   | 'FINISHED';
 
 export interface AwardEntry {
-  place: 1 | 2 | 3;
+  place: 1 | 2 | 3 | 4;
   public_code: string;
   photo_mobile_path: string;
   photo_hd_path: string;

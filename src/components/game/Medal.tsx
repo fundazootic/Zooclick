@@ -2,10 +2,11 @@ const COLORS = {
   1: { main: '#facc15', dark: '#b45309', ribbon: '#10b981', label: 'Oro' },
   2: { main: '#e5e7eb', dark: '#6b7280', ribbon: '#38bdf8', label: 'Plata' },
   3: { main: '#f59e0b', dark: '#7c2d12', ribbon: '#f97316', label: 'Bronce' },
+  4: { main: '#34d399', dark: '#065f46', ribbon: '#a855f7', label: 'Cuarto lugar' },
 } as const;
 
 /** Medalla ilustrada (original) con el número de la posición. */
-export function Medal({ place, className = 'size-24' }: { place: 1 | 2 | 3; className?: string }) {
+export function Medal({ place, className = 'size-24' }: { place: 1 | 2 | 3 | 4; className?: string }) {
   const c = COLORS[place];
   return (
     <svg viewBox="0 0 100 130" className={className} role="img" aria-label={`Medalla de ${c.label}`}>

@@ -31,7 +31,7 @@ No hay servidor propio ni Edge Functions: **la base de datos es la autoridad**. 
 | `rounds`, `tiebreak_rounds` | Rondas (principal/desempate) con inicio, fin, extensiones, estado y elegibles congelados |
 | `votes`, `tiebreak_votes` | Un voto por familia y ronda (y por foto); `revision` cuenta los cambios |
 | `vote_audit`, `audit_logs` | Auditoría inmutable |
-| `final_results` | Ranking y TOP 3 inmutables tras el cálculo, incluido el sorteo |
+| `final_results` | Ranking y TOP 4 inmutables tras el cálculo, incluido el sorteo (la columna se llama `top3` por compatibilidad y guarda los 4 premiados) |
 | `event_public_state` | Proyección pública del estado (lo único publicado por Realtime) |
 
 ## Máquina de estados
@@ -43,7 +43,7 @@ DRAFT → LOBBY → COUNTDOWN → VOTING ⇄ PAUSED
                         ROUND_CLOSED → TRANSITION → (siguiente foto) VOTING …
                              │
                              ▼ (última ronda)
-                        CALCULATING → TIEBREAK (si hay empate en TOP 3) → CALCULATING
+                        CALCULATING → TIEBREAK (si hay empate en TOP 4) → CALCULATING
                              │
                              ▼
                         RESULTS_READY → AWARDS → FINISHED
@@ -73,7 +73,7 @@ Elegibles de cada foto: con códigos por familia, todas las familias habilitadas
 
 - Promedios exactos: se comparan fracciones con multiplicación cruzada; en SQL con claves enteras `div(puntos × K, votos)` con K = mcm de los conteos. Nunca se usan flotantes.
 - Desempate: promedio → % de 5 → % de 4 → ronda especial de desempate → sorteo auditable con aleatoriedad criptográfica (candidatas, orden resultante, instante y nonce guardados en `tiebreak_rounds.draw_results` y en `audit_logs`; se ejecuta una sola vez y luego se reutiliza).
-- Solo se resuelven los empates que afectan al TOP 3.
+- Solo se resuelven los empates que afectan al TOP 4.
 - El motor TypeScript (`src/lib/ranking/engine.ts`) replica la lógica y las pruebas verifican la paridad con SQL.
 
 ## Fotografías

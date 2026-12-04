@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  compareFractions,
-  formatAverage,
-  minRequiredVotes,
-  rankPhotos,
-  type PhotoTally,
-  type ScoreCounts,
-} from './engine';
+import { compareFractions, formatAverage, minRequiredVotes, PRIZED_PLACES, rankPhotos, type PhotoTally, type ScoreCounts } from './engine';
 
 const p = (code: string, counts: ScoreCounts): PhotoTally => ({ photoId: code.toLowerCase(), publicCode: code, counts });
 
@@ -101,7 +94,22 @@ describe('clasificación', () => {
     expect(r.groups).toEqual([['foto-001', 'foto-002']]);
   });
 
-  it('no exige desempate para empates fuera del podio', () => {
+  it('no exige desempate para empates fuera del TOP 4 premiado', () => {
+    const r = rankPhotos([
+      p('FOTO-001', [0, 0, 0, 0, 3]),
+      p('FOTO-002', [0, 0, 0, 3, 0]),
+      p('FOTO-003', [0, 0, 3, 0, 0]),
+      p('FOTO-004', [0, 3, 0, 0, 0]),
+      p('FOTO-005', [3, 0, 0, 0, 0]),
+      p('FOTO-006', [3, 0, 0, 0, 0]),
+    ]);
+    expect(r.status).toBe('ok');
+    if (r.status !== 'ok') return;
+    expect(r.rows.slice(4).map((x) => x.position)).toEqual([5, 5]);
+    expect(r.rows[4]!.criterion).toBe('empate');
+  });
+
+  it('un empate por el 4º lugar sí exige ronda de desempate', () => {
     const r = rankPhotos([
       p('FOTO-001', [0, 0, 0, 0, 3]),
       p('FOTO-002', [0, 0, 0, 3, 0]),
@@ -109,19 +117,14 @@ describe('clasificación', () => {
       p('FOTO-004', [0, 3, 0, 0, 0]),
       p('FOTO-005', [0, 3, 0, 0, 0]),
     ]);
-    expect(r.status).toBe('ok');
-    if (r.status !== 'ok') return;
-    expect(r.rows.slice(3).map((x) => x.position)).toEqual([4, 4]);
-    expect(r.rows[3]!.criterion).toBe('empate');
+    expect(PRIZED_PLACES).toBe(4);
+    expect(r.status).toBe('tiebreak_required');
+    if (r.status !== 'tiebreak_required') return;
+    expect(r.groups).toEqual([['foto-004', 'foto-005']]);
   });
 
   it('usa la ronda de desempate y, si persiste, el sorteo registrado', () => {
-    const photos = [
-      p('FOTO-001', [0, 0, 0, 0, 4]),
-      p('FOTO-002', [0, 0, 0, 0, 4]),
-      p('FOTO-003', [0, 0, 0, 0, 4]),
-      p('FOTO-004', [0, 0, 4, 0, 0]),
-    ];
+    const photos = [p('FOTO-001', [0, 0, 0, 0, 4]), p('FOTO-002', [0, 0, 0, 0, 4]), p('FOTO-003', [0, 0, 0, 0, 4]), p('FOTO-004', [0, 0, 4, 0, 0])];
     const ids = ['foto-001', 'foto-002', 'foto-003'];
     const tbCounts = { 'foto-001': [0, 0, 0, 1, 1], 'foto-002': [0, 0, 0, 1, 1], 'foto-003': [0, 0, 2, 0, 0] } as const;
     const needDraw = rankPhotos(photos, [{ photoIds: ids, counts: tbCounts, draws: [] }]);

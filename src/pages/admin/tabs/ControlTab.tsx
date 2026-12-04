@@ -349,7 +349,7 @@ export default function ControlTab() {
                   ask({
                     title: 'Calcular resultados',
                     message:
-                      'Se calcularán los resultados con aritmética exacta. Si hay empates que afecten el TOP 3 se preparará una ronda de desempate; si persisten, se realizará un sorteo auditable. Los resultados quedarán cerrados e inmutables.',
+                      'Se calcularán los resultados con aritmética exacta. Si hay empates que afecten el TOP 4 se preparará una ronda de desempate; si persisten, se realizará un sorteo auditable. Los resultados quedarán cerrados e inmutables.',
                     label: 'Calcular',
                     action: () =>
                       run('calc', async () => {
@@ -392,7 +392,7 @@ export default function ControlTab() {
                 Iniciar ceremonia de premiación
               </Button>
             )}
-            {status === 'AWARDS' && state.awards_step < 4 && (
+            {status === 'AWARDS' && state.awards_step < 5 && (
               <Button
                 size="lg"
                 variant="gold"
@@ -400,16 +400,11 @@ export default function ControlTab() {
                 loading={busy === 'reveal'}
                 onClick={() => void run('reveal', () => adminApi.awardsNext(event.id))}
               >
-                {state.awards_step === 0
-                  ? 'Revelar tercer lugar'
-                  : state.awards_step === 1
-                    ? 'Revelar segundo lugar'
-                    : state.awards_step === 2
-                      ? 'Revelar primer lugar'
-                      : 'Mostrar podio final'}
+                {['Revelar cuarto lugar', 'Revelar tercer lugar', 'Revelar segundo lugar', 'Revelar primer lugar'][state.awards_step] ??
+                  'Mostrar podio final'}
               </Button>
             )}
-            {(status === 'AWARDS' || status === 'FINISHED') && state.awards_step >= 4 && (
+            {(status === 'AWARDS' || status === 'FINISHED') && state.awards_step >= 5 && (
               <Button
                 variant="secondary"
                 icon={<Repeat />}
@@ -419,7 +414,7 @@ export default function ControlTab() {
                 Volver a presentar el podio
               </Button>
             )}
-            {status === 'AWARDS' && state.awards_step >= 4 && (
+            {status === 'AWARDS' && state.awards_step >= 5 && (
               <Button
                 variant="danger"
                 loading={busy === 'finish'}

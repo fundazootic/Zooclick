@@ -116,9 +116,12 @@ test.describe('pantalla gigante', () => {
     await expect(page.getByTestId('event-code')).toHaveText('ABC234');
     await expect(page.getByText('Pulsa «Participar en la demostración»')).toBeVisible();
     srv.status = 'AWARDS';
+    // TOP 4: el paso 1 revela el cuarto lugar y el paso 2 el tercero.
     srv.awardsStep = 1;
-    await expect(page.getByText('FOTO-003').first()).toBeVisible({
-      timeout: 15_000,
-    });
+    await expect(page.getByText('CUARTO LUGAR')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('FOTO-004').first()).toBeVisible();
+    srv.awardsStep = 2;
+    await expect(page.getByText('TERCER LUGAR')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('FOTO-003').first()).toBeVisible();
   });
 });

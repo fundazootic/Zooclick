@@ -88,7 +88,7 @@ export function auditActionsCsv(data: ExportAudit): string {
   );
 }
 
-/** Resumen público: solo TOP 3 (nombres únicamente si están autorizados) y reglas aplicadas. */
+/** Resumen público: solo TOP 4 (nombres únicamente si están autorizados) y reglas aplicadas. */
 export function publicSummaryCsv(
   eventName: string,
   top3: { place: number; public_code: string; name: string | null; average_display: string; valid_votes: number }[],
