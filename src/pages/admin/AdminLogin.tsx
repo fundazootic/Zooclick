@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Navigate } from 'react-router';
 import { LogIn } from 'lucide-react';
 import { JungleBackground } from '@/components/brand/JungleBackground';
-import { ZooClickLogo } from '@/components/brand/Logo';
+import { InstitutionLogo, ZooClickLogo } from '@/components/brand/Logo';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -18,6 +18,7 @@ export default function AdminLogin() {
   return (
     <JungleBackground>
       <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-6 px-5">
+        <InstitutionLogo className="h-20" />
         <ZooClickLogo size="md" />
         <form
           className="card w-full space-y-4 p-6"

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import { KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { ZooClickLogo } from '@/components/brand/Logo';
+import { InstitutionLogo, ZooClickLogo } from '@/components/brand/Logo';
 import { normalizeAccessCode } from '@/lib/codes';
 import { messageFor, toAppError } from '@/lib/errors';
 import { sessionStore, voterApi } from '@/services/voterApi';
@@ -45,6 +45,7 @@ export function JoinForm({ eventCode, eventName, notice, onJoined }: { eventCode
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-6 px-5 py-10">
+      <InstitutionLogo className="h-16" />
       <ZooClickLogo size="md" slogan />
       <motion.form
         onSubmit={submit}

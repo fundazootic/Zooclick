@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { ConfirmDialog, Modal } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
 import { useToast } from '@/components/ui/Toast';
-import { ZooClickMark } from '@/components/brand/Logo';
+import { InstitutionLogo, ZooClickMark } from '@/components/brand/Logo';
 import { useQrDataUrl } from '@/components/game/QrCode';
 import { buildCsv, downloadText } from '@/lib/csv';
 import { voteUrl } from '@/lib/env';
@@ -209,6 +209,7 @@ function PrintableCards({ eventName, eventCode, codes }: { eventName: string; ev
             style={{ border: '2px dashed #146c43', borderRadius: 16, padding: '5mm', breakInside: 'avoid', color: '#052e1c', fontFamily: 'Nunito, sans-serif' }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <InstitutionLogo tone="verde" className="h-10" />
               <ZooClickMark className="size-10" />
               <div>
                 <div style={{ fontFamily: 'Fredoka, sans-serif', fontSize: 20, fontWeight: 700 }}>ZooClick – La foto más divertida</div>

@@ -36,8 +36,22 @@ export function ZooClickLogo({ size = 'md', slogan = false }: { size?: 'sm' | 'm
 }
 
 /** Logotipo institucional cargado desde la configuración administrativa. */
-export function InstitutionLogo({ path, className = 'h-16' }: { path: string | null | undefined; className?: string }) {
-  const url = brandingUrl(path);
-  if (!url) return null;
-  return <img src={url} alt="Logotipo de la Fundación Zoológica de Cali" className={`${className} w-auto object-contain drop-shadow`} />;
+/** Logotipo oficial de la Fundación Zoológica de Cali incluido en la app (blanco para fondos oscuros, verde para claros). */
+export const FZC_LOGO = { blanco: '/brand/fzc-logo-blanco.webp', verde: '/brand/fzc-logo-verde.webp' } as const;
+
+/**
+ * Logotipo institucional. Si el evento tiene un logotipo cargado se usa ese;
+ * si no, se muestra el de la Fundación Zoológica de Cali.
+ */
+export function InstitutionLogo({
+  path,
+  className = 'h-16',
+  tone = 'blanco',
+}: {
+  path?: string | null;
+  className?: string;
+  tone?: keyof typeof FZC_LOGO;
+}) {
+  const url = brandingUrl(path) ?? FZC_LOGO[tone];
+  return <img src={url} alt="Fundación Zoológica de Cali" className={`${className} w-auto object-contain drop-shadow`} />;
 }

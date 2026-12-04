@@ -1,6 +1,6 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router';
 import { LogOut, ShieldCheck } from 'lucide-react';
-import { ZooClickMark } from '@/components/brand/Logo';
+import { InstitutionLogo, ZooClickMark } from '@/components/brand/Logo';
 import { Spinner } from '@/components/ui/Spinner';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -21,6 +21,7 @@ export default function AdminLayout() {
       <header className="no-print sticky top-0 z-20 border-b border-jungle-900/10 bg-jungle-900 text-cream-50">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
           <Link to="/admin" className="flex items-center gap-2 font-display text-xl font-bold">
+            <InstitutionLogo className="h-9" />
             <ZooClickMark className="size-9" />
             <span>
               <span className="text-tropical-400">Zoo</span>Click <span className="font-normal opacity-70">· Administración</span>

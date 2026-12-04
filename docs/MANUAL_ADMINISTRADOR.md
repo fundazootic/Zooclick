@@ -24,7 +24,7 @@ También puede **duplicar** un evento anterior (copia la configuración, no los 
 - Participación mínima por fotografía (90 %), extensiones permitidas por ronda y su duración.
 - Cierre anticipado cuando todos votaron, repetición de rondas pendientes al final, sorteo público si persiste el empate.
 - Avance automático, sonidos, música de sala de espera y nivel de animaciones.
-- Logotipo institucional (PNG/JPG/WEBP, máx. 2 MB).
+- Logotipo institucional: por defecto se muestra el de la Fundación Zoológica de Cali (incluido en `public/brand/`); puede reemplazarse por evento (PNG/JPG/WEBP, máx. 2 MB).
 - Días de conservación de los datos tras el evento.
 
 > Al iniciar el concurso, las reglas marcadas con candado quedan **bloqueadas** para garantizar la equidad. El avance automático, los sonidos y la música pueden cambiarse en cualquier momento.

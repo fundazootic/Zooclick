@@ -68,6 +68,7 @@ export default function ScreenPage() {
         <div className="relative h-[1080px] w-[1920px] text-cream-50">
           {notFound ? (
             <Centered>
+              <InstitutionLogo className="mb-10 h-32" />
               <ZooClickLogo size="xl" slogan />
               <p className="mt-8 text-4xl">Evento no encontrado. Verifique el código: {eventCode}</p>
             </Centered>
@@ -153,9 +154,12 @@ function Scene({ state, progress, sound }: { state: PublicState; progress: Round
   }, [state.status, sound]);
 
   const s = state.status === 'PAUSED' ? (state.paused_from ?? 'PAUSED') : state.status;
+  // El logotipo institucional ya aparece en la sala de espera y junto a cada foto; en las demás escenas va en una esquina.
+  const cornerLogo = !['DRAFT', 'LOBBY', 'COUNTDOWN', 'TIEBREAK', 'VOTING', 'ROUND_CLOSED', 'TRANSITION'].includes(s);
 
   return (
     <>
+      {cornerLogo && <InstitutionLogo path={state.logo_path} className="absolute left-10 top-8 z-10 h-20 opacity-90" />}
       <ShutterTransition show={shutter} sound={sound} />
       <AnimatePresence mode="wait">
         <motion.div
@@ -168,6 +172,7 @@ function Scene({ state, progress, sound }: { state: PublicState; progress: Round
         >
           {s === 'DRAFT' && (
             <Centered>
+              <InstitutionLogo path={state.logo_path} className="mb-10 h-40" />
               <ZooClickLogo size="xl" slogan />
               <p className="mt-10 font-display text-5xl">{state.name}</p>
               <p className="mt-4 text-3xl opacity-80">¡Muy pronto comenzaremos!</p>

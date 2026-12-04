@@ -85,10 +85,10 @@ export default function SettingsTab() {
         {isAdmin && (
           <div className="flex flex-wrap items-center gap-4">
             <div className="rounded-2xl bg-jungle-900 p-3">
-              {event.logo_path ? <InstitutionLogo path={event.logo_path} className="h-16" /> : <span className="text-sm text-cream-50">Sin logotipo</span>}
+              <InstitutionLogo path={event.logo_path} className="h-16" />
             </div>
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-cream-200 px-3 py-2 text-sm font-bold">
-              <Upload className="size-4" /> Cargar logotipo institucional (PNG/JPG/WEBP, máx. 2 MB)
+              <Upload className="size-4" /> Cambiar logotipo (opcional; por defecto se usa el de la Fundación)
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"

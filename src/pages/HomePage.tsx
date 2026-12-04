@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { motion } from 'motion/react';
 import { JungleBackground } from '@/components/brand/JungleBackground';
-import { ZooClickLogo } from '@/components/brand/Logo';
+import { InstitutionLogo, ZooClickLogo } from '@/components/brand/Logo';
 import { Button } from '@/components/ui/Button';
 import { isValidEventCode, normalizeEventCode } from '@/lib/codes';
 
@@ -18,6 +18,7 @@ export default function HomePage() {
     <JungleBackground dense>
       <main className="mx-auto flex min-h-dvh max-w-lg flex-col items-center justify-center gap-8 px-5 text-center">
         <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring' }}>
+          <InstitutionLogo className="mx-auto mb-6 h-24" />
           <ZooClickLogo size="lg" slogan />
         </motion.div>
         <form
